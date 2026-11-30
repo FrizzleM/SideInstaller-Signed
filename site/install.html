@@ -45,33 +45,30 @@
       <!-- Not a numbered step: what you need before step 1. -->
       <div class="flow-rail"><span class="node is-lead"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg></span></div>
       <div>
-        <h2>Get the apps</h2>
-        <p>Free on the App Store. Needs iOS 27 or later, Wi-Fi, <a class="link" href="#devmode" data-dialog="devmode">Developer Mode</a> on, and Open Minis 1.16 or later.</p>
+        <h2>Requirements</h2>
+        <p>Download LocalDevVPN and rootshell, free on the App Store. You need iOS 27 or later and Wi-Fi.</p>
         <div class="flow-body">
           <div class="app-links">
-            <a class="btn btn-secondary" href="https://apps.apple.com/app/id6759188481" target="_blank" rel="noopener">Open Minis<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
             <a class="btn btn-secondary" href="https://apps.apple.com/app/id6755608044" target="_blank" rel="noopener">LocalDevVPN<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
+            <a class="btn btn-secondary" href="https://apps.apple.com/app/id6755794662" target="_blank" rel="noopener">rootshell<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="flow-step" id="pair">
+    <section class="flow-step" id="rootshell-setup">
       <div class="flow-rail"><span class="node"><span>1</span></span></div>
       <div>
-        <h2>Run the command</h2>
-        <p>In Open Minis.</p>
-        <div class="flow-body">
-          <ol class="howto">
-            <li>Let Open Minis use your location: in <b>Settings › Apps › Open Minis › Location</b>, choose <b>Always</b>. No location data is collected. It only keeps Open Minis running in the background.</li>
-            <li>Tap the console icon at the top right, then <b>Shell Terminal</b>.</li>
-            <li>Connect LocalDevVPN, then run:
-              <div class="cmd"><code>wget -qO- https://raw.githubusercontent.com/FrizzleM/siboot/main/minis/install.sh | sh</code><button type="button" class="btn btn-sm btn-secondary copy-btn"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span>Copy</span></button></div>
-              <p><a class="link" href="#github-blocked" data-dialog="github-blocked">GitHub blocked where you are?</a></p>
-            </li>
-            <li>Follow siboot's instructions.</li>
-          </ol>
-        </div>
+        <h2>Setup</h2>
+        <p>Follow the <a class="link is-underlined" href="#setup-guide" data-dialog="setup-guide">setup steps</a>.</p>
+      </div>
+    </section>
+
+    <section class="flow-step" id="pair">
+      <div class="flow-rail"><span class="node"><span>2</span></span></div>
+      <div>
+        <h2>Open siboot</h2>
+        <p>Run <a class="link is-underlined" href="https://www.icloud.com/shortcuts/8ca65b6060fe4ca8afebdd0a195ed248" target="_blank" rel="noopener">this shortcut</a>.</p>
       </div>
     </section>
 {{SIBOOT_FOLD_CLOSE}}
@@ -111,25 +108,43 @@
 
   </div>
 
-  <!-- Opened by the "Developer Mode" link under Get the apps (assets/site.js). -->
-  <dialog class="sheet" id="devmode" aria-labelledby="devmodeTitle">
+  <!-- Opened by "setup steps" under Setup, or by arriving at
+       install.html#setup-guide (assets/site.js): rootshell's settings for
+       siboot, one screenshot a page. The map in the first is blurred. -->
+  <dialog class="sheet guide" id="setup-guide" aria-labelledby="setupGuideTitle">
     <button type="button" class="sheet-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#x"/></svg></button>
-    <h2 class="title" id="devmodeTitle">No Developer Mode in Settings?</h2>
-    <p>Connect LocalDevVPN. In Open Minis, tap the console icon at the top right, then <b>Shell Terminal</b>, and run this. Developer Mode then appears in <b>Settings › Privacy &amp; Security › Developer Mode</b>.</p>
-    <div class="cmd"><code>wget -qO- https://raw.githubusercontent.com/FrizzleM/siboot/main/minis/install.sh | sh -s developer-mode</code><button type="button" class="btn btn-sm btn-secondary copy-btn"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span>Copy</span></button></div>
-    <p>GitHub blocked where you are? Run this one instead. It gets siboot through jsDelivr.</p>
-    <div class="cmd"><code>wget -qO- https://fastly.jsdelivr.net/gh/FrizzleM/siboot@main/minis/install.sh | sh -s developer-mode</code><button type="button" class="btn btn-sm btn-secondary copy-btn"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span>Copy</span></button></div>
-  </dialog>
-
-  <!-- Opened by the link under step 1's command, or by arriving at
-       install.html#github-blocked (assets/site.js). The same install.sh through
-       jsDelivr, where raw.githubusercontent.com is blocked (mainland China, Iran).
-       siboot 0.21.0 gets SideInstaller before it asks for LocalDevVPN. -->
-  <dialog class="sheet" id="github-blocked" aria-labelledby="githubBlockedTitle">
-    <button type="button" class="sheet-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#x"/></svg></button>
-    <h2 class="title" id="githubBlockedTitle">GitHub blocked where you are?</h2>
-    <p>Connect the VPN you use for GitHub, not LocalDevVPN, and run this instead. siboot downloads SideInstaller first, over whatever VPN is on, then asks you to switch to LocalDevVPN.</p>
-    <div class="cmd"><code>wget -qO- https://fastly.jsdelivr.net/gh/FrizzleM/siboot@main/minis/install.sh | sh</code><button type="button" class="btn btn-sm btn-secondary copy-btn"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span>Copy</span></button></div>
+    <h2 class="title" id="setupGuideTitle">Set up rootshell</h2>
+    <ol class="guide-track" tabindex="0" aria-label="Setup steps">
+      <li class="guide-slide" aria-label="1 of 6">
+        <img src="assets/rootshell-setup-1.webp" width="720" height="1561" loading="lazy" decoding="async" alt="rootshell asking to find devices on local networks, with Allow circled">
+        <p>Consent to local network access.</p>
+      </li>
+      <li class="guide-slide" aria-label="2 of 6">
+        <img src="assets/rootshell-setup-2.webp" width="720" height="1561" loading="lazy" decoding="async" alt="rootshell's keyboard picker, with Skip circled">
+        <p>Close this popup.</p>
+      </li>
+      <li class="guide-slide" aria-label="3 of 6">
+        <img src="assets/rootshell-setup-3.webp" width="720" height="1561" loading="lazy" decoding="async" alt="rootshell's empty terminal, with the settings button circled">
+        <p>Open the settings.</p>
+      </li>
+      <li class="guide-slide" aria-label="4 of 6">
+        <img src="assets/rootshell-setup-4.webp" width="720" height="1561" loading="lazy" decoding="async" alt="rootshell's settings, with General circled">
+        <p>Tap General.</p>
+      </li>
+      <li class="guide-slide" aria-label="5 of 6">
+        <img src="assets/rootshell-setup-5.webp" width="720" height="1561" loading="lazy" decoding="async" alt="rootshell's General settings, with Location Diary Mode circled">
+        <p>Enable Location Diary Mode, then allow location access with <b>Allow While Using App</b>.</p>
+      </li>
+      <li class="guide-slide" aria-label="6 of 6">
+        <img src="assets/rootshell-setup-6.webp" width="720" height="1561" loading="lazy" decoding="async" alt="rootshell's Terminal settings, with Open Links from Programs circled">
+        <p>In Terminal settings, enable <b>Open Links from Programs</b>.</p>
+      </li>
+    </ol>
+    <div class="guide-nav">
+      <button type="button" class="btn btn-sm btn-secondary" data-guide="prev">Back</button>
+      <div class="guide-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <button type="button" class="btn btn-sm btn-primary" data-guide="next">Next</button>
+    </div>
   </dialog>
 
   <div class="block pair single">

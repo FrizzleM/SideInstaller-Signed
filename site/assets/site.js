@@ -100,7 +100,7 @@
     openFilm(link.getAttribute("data-film"), link.getAttribute("data-film-title") || "Video");
   });
 
-  /* ---------- popups (Install's Developer Mode) ----------
+  /* ---------- popups (Install's setup guide) ----------
    A [data-dialog] link opens the <dialog> it names; so does arriving at
    the page with that dialog's #id. A tap outside the card or on its X
    closes it, as Escape does. */
@@ -123,6 +123,81 @@
   });
   var hashSheet = location.hash.length > 1 && doc.getElementById(location.hash.slice(1));
   if (hashSheet && hashSheet.classList.contains("sheet")) openSheet(hashSheet);
+
+  /* ---------- the setup guide (Install) ----------
+   One screenshot a page in a scroll-snapped row: swipe, or Back and Next.
+   The dots and buttons follow the scroll, and the guide starts over at the
+   first page each time it opens. */
+  var guide = doc.getElementById("setup-guide");
+  if (guide) (function () {
+    var track = guide.querySelector(".guide-track");
+    var pages = guide.querySelectorAll(".guide-slide");
+    var dots = guide.querySelectorAll(".guide-dots span");
+    var prev = guide.querySelector("[data-guide=prev]");
+    var next = guide.querySelector("[data-guide=next]");
+    var at = -1;
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var show = function (i) {
+      if (i === at) return;
+      at = i;
+      for (var n = 0; n < dots.length; n++) dots[n].classList.toggle("on", n === i);
+      prev.disabled = i === 0;
+      next.textContent = i === pages.length - 1 ? "Done" : "Next";
+    };
+    /* Back and Next move the dots at once and aim from there, so taps in a
+       row each go a page further; the scroll takes over again once it has
+       been still for a moment (a swipe, or the smooth scroll landing). */
+    var last = pages.length - 1, aim = null, settle = 0, ticking = false;
+    var sync = function () {
+      var i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+      show(Math.max(0, Math.min(last, i)));
+    };
+    var rest = function (ms) {
+      clearTimeout(settle);
+      settle = setTimeout(function () { aim = null; sync(); }, ms);
+    };
+    var go = function (i) {
+      aim = Math.max(0, Math.min(last, i));
+      show(aim);
+      track.scrollTo({ left: aim * track.clientWidth, behavior: still ? "auto" : "smooth" });
+      rest(900);
+    };
+    track.addEventListener("scroll", function () {
+      if (aim !== null) { rest(250); return; }
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () { ticking = false; sync(); });
+    }, { passive: true });
+    track.addEventListener("scrollend", function () { clearTimeout(settle); aim = null; sync(); });
+    prev.addEventListener("click", function () { go(at - 1); });
+    next.addEventListener("click", function () {
+      if (at === last) guide.close(); else go(at + 1);
+    });
+    /* The screenshots load once the link is touched or focused, a moment
+       before the guide opens, and not for visitors who never open it. */
+    var loaded = false;
+    var load = function () {
+      if (loaded) return;
+      loaded = true;
+      var imgs = guide.querySelectorAll("img");
+      for (var n = 0; n < imgs.length; n++) imgs[n].loading = "eager";
+    };
+    var opener = function (e) {
+      if (e.target.closest && e.target.closest("[data-dialog=setup-guide]")) load();
+    };
+    doc.addEventListener("pointerdown", opener, { passive: true });
+    doc.addEventListener("focusin", opener);
+    var start = function () {
+      load();
+      track.scrollLeft = 0;
+      show(0);
+    };
+    /* <dialog> has no open event: watch its open attribute. */
+    new MutationObserver(function () { if (guide.open) start(); })
+      .observe(guide, { attributes: true, attributeFilter: ["open"] });
+    if (guide.open) start();
+    show(0);
+  })();
 
   /* ---------- the phone's run (Overview) ----------
    "How it works" holds the four steps and a copy of the hero's phone on one

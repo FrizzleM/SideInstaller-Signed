@@ -43,12 +43,11 @@ VERSIONED = ("site.css", "site.js", "icons.svg")
 VERSIONED_LINK = re.compile(r'assets/(' + "|".join(re.escape(n) for n in VERSIONED) + r')(?=["#])')
 HEADLINE = "Install SideInstaller"
 TAGLINE = "One command on the iPhone you want to set up. No computer, no certificate."
-# While Open Minis is off the App Store, siboot's steps can't be followed:
-# install.html folds them into a closed section under Legacy
-# ({{SIBOOT_FOLD_OPEN}} … {{SIBOOT_FOLD_CLOSE}}) and opens Legacy, and the
-# banner in partials/nav.html says why. Set to False and drop the banner
-# once siboot works again.
-SIBOOT_PAUSED = True
+# While siboot's steps can't be followed (Open Minis off the App Store, from
+# 2026-11-28 until siboot 1.0.0 moved to rootshell), install.html folds them
+# into a closed section under Legacy ({{SIBOOT_FOLD_OPEN}} … {{SIBOOT_FOLD_CLOSE}})
+# and opens Legacy; a banner in partials/nav.html said why.
+SIBOOT_PAUSED = False
 PAUSED_TAGLINE = ("Open Minis is off the App Store for now, so install from a certificate "
                   "under Legacy on the iPhone you want to set up.")
 SIBOOT_FOLD_OPEN = ('<details class="legacy siboot" id="siboot">\n'
