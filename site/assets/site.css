@@ -670,50 +670,6 @@ kbd{
 }
 .film-close:hover{color:var(--text); background:#1c2840}
 
-/* ---------- popups: a card over the dimmed page (Install's Developer Mode) ---------- */
-
-.sheet{
-  width:min(34rem,calc(100vw - 32px)); max-width:none; max-height:calc(100dvh - 32px); overflow:auto;
-  padding:24px; border:1px solid var(--hairline); border-radius:var(--r-card); background:var(--card); color:var(--text);
-}
-.sheet::backdrop{background:rgba(5,11,24,.7); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px)}
-.sheet[open]{animation:film-in var(--mid) var(--ease) both}
-.sheet .title{padding-right:44px; text-wrap:balance}
-.sheet p{margin-top:12px; font-size:16px; line-height:1.5; color:var(--text-2)}
-.sheet b{color:var(--text); font-weight:500}
-.sheet .cmd{margin-top:20px}
-.sheet .cmd + p{margin-top:20px}
-.sheet-close{
-  position:absolute; top:16px; right:16px; display:grid; place-items:center; width:32px; height:32px; padding:0; border:0; border-radius:50%;
-  background:var(--raised); color:var(--text-2); font-size:15px; cursor:pointer;
-  transition:color var(--fast) var(--ease), background-color var(--fast) var(--ease);
-}
-.sheet-close:hover{color:var(--text); background:#1c2840}
-
-/* Install's setup guide: one screenshot a page, swiped or stepped with Back
-   and Next. The screenshot takes what height the card has left. */
-.guide{width:min(26rem,calc(100vw - 32px)); padding:24px 0 20px; overflow-x:hidden}
-.guide .title{padding-inline:24px 68px}
-.guide-track{
-  display:grid; grid-auto-flow:column; grid-auto-columns:100%; margin-top:16px;
-  overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none;
-}
-.guide-track::-webkit-scrollbar{display:none}
-.guide-track:focus-visible{outline-offset:-2px}
-.guide-slide{display:flex; flex-direction:column; align-items:center; padding:0 24px; scroll-snap-align:center; scroll-snap-stop:always}
-.guide-slide img{
-  display:block; width:auto; max-width:100%; height:clamp(200px,calc(100dvh - 260px),560px); aspect-ratio:720/1561;
-  border:1px solid var(--hairline); border-radius:16px; background:#000;
-}
-.sheet .guide-slide p{max-width:20rem; margin-top:14px; color:var(--text); text-align:center; text-wrap:balance}
-.guide-nav{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; padding-inline:24px}
-.guide-nav .btn{min-width:5.5rem; justify-content:center}
-.guide-nav .btn:disabled{opacity:.4; pointer-events:none}
-.guide-dots{display:flex; gap:6px}
-.guide-dots span{width:6px; height:6px; border-radius:3px; background:var(--hairline-strong); transition:width var(--mid) var(--ease), background-color var(--mid) var(--ease)}
-.guide-dots span.on{width:18px; background:var(--accent)}
-@media (prefers-reduced-motion:reduce){.guide-dots span{transition:none}}
-
 /* ---------- page heads (Install, Help) ---------- */
 
 .wrap-narrow{--max:760px}

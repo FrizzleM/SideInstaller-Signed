@@ -46,29 +46,27 @@
       <div class="flow-rail"><span class="node is-lead"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg></span></div>
       <div>
         <h2>Requirements</h2>
-        <p>Download LocalDevVPN and rootshell, free on the App Store. You need iOS 27 or later and Wi-Fi.</p>
+        <p>Download LocalDevVPN and a-Shell, free on the App Store. You need iOS 27 or later and Wi-Fi.</p>
         <div class="flow-body">
           <div class="app-links">
             <a class="btn btn-secondary" href="https://apps.apple.com/app/id6755608044" target="_blank" rel="noopener">LocalDevVPN<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
-            <a class="btn btn-secondary" href="https://apps.apple.com/app/id6755794662" target="_blank" rel="noopener">rootshell<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
+            <a class="btn btn-secondary" href="https://apps.apple.com/app/id1473805438" target="_blank" rel="noopener">a-Shell<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="flow-step" id="rootshell-setup">
+    <section class="flow-step" id="pair">
       <div class="flow-rail"><span class="node"><span>1</span></span></div>
       <div>
-        <h2>Setup</h2>
-        <p>Follow the <a class="link is-underlined" href="#setup-guide" data-dialog="setup-guide">setup steps</a>.</p>
-      </div>
-    </section>
-
-    <section class="flow-step" id="pair">
-      <div class="flow-rail"><span class="node"><span>2</span></span></div>
-      <div>
-        <h2>Open siboot</h2>
-        <p>Run <a class="link is-underlined" href="https://www.icloud.com/shortcuts/8ca65b6060fe4ca8afebdd0a195ed248" target="_blank" rel="noopener">this shortcut</a>.</p>
+        <h2>Open a-Shell</h2>
+        <p>And paste this command:</p>
+        <div class="flow-body">
+          <div class="cmd">
+            <code>curl -fsSL https://raw.githubusercontent.com/FrizzleM/siboot/main/ashell/install.sh | sh</code>
+            <button type="button" class="btn btn-sm btn-secondary copy-btn"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span>Copy</span></button>
+          </div>
+        </div>
       </div>
     </section>
 {{SIBOOT_FOLD_CLOSE}}
@@ -107,45 +105,6 @@
     </details>
 
   </div>
-
-  <!-- Opened by "setup steps" under Setup, or by arriving at
-       install.html#setup-guide (assets/site.js): rootshell's settings for
-       siboot, one screenshot a page. The map in the first is blurred. -->
-  <dialog class="sheet guide" id="setup-guide" aria-labelledby="setupGuideTitle">
-    <button type="button" class="sheet-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#x"/></svg></button>
-    <h2 class="title" id="setupGuideTitle">Set up rootshell</h2>
-    <ol class="guide-track" tabindex="0" aria-label="Setup steps">
-      <li class="guide-slide" aria-label="1 of 6">
-        <img src="assets/rootshell-setup-1.webp" width="720" height="1561" loading="lazy" decoding="async" alt="rootshell asking to find devices on local networks, with Allow circled">
-        <p>Consent to local network access.</p>
-      </li>
-      <li class="guide-slide" aria-label="2 of 6">
-        <img src="assets/rootshell-setup-2.webp" width="720" height="1561" loading="lazy" decoding="async" alt="rootshell's keyboard picker, with Skip circled">
-        <p>Close this popup.</p>
-      </li>
-      <li class="guide-slide" aria-label="3 of 6">
-        <img src="assets/rootshell-setup-3.webp" width="720" height="1561" loading="lazy" decoding="async" alt="rootshell's empty terminal, with the settings button circled">
-        <p>Open the settings.</p>
-      </li>
-      <li class="guide-slide" aria-label="4 of 6">
-        <img src="assets/rootshell-setup-4.webp" width="720" height="1561" loading="lazy" decoding="async" alt="rootshell's settings, with General circled">
-        <p>Tap General.</p>
-      </li>
-      <li class="guide-slide" aria-label="5 of 6">
-        <img src="assets/rootshell-setup-5.webp" width="720" height="1561" loading="lazy" decoding="async" alt="rootshell's General settings, with Location Diary Mode circled">
-        <p>Enable Location Diary Mode, then allow location access with <b>Allow While Using App</b>.</p>
-      </li>
-      <li class="guide-slide" aria-label="6 of 6">
-        <img src="assets/rootshell-setup-6.webp" width="720" height="1561" loading="lazy" decoding="async" alt="rootshell's Terminal settings, with Open Links from Programs circled">
-        <p>In Terminal settings, enable <b>Open Links from Programs</b>.</p>
-      </li>
-    </ol>
-    <div class="guide-nav">
-      <button type="button" class="btn btn-sm btn-secondary" data-guide="prev">Back</button>
-      <div class="guide-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-      <button type="button" class="btn btn-sm btn-primary" data-guide="next">Next</button>
-    </div>
-  </dialog>
 
   <div class="block pair single">
     <div class="panel">
