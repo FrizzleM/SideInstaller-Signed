@@ -8,9 +8,6 @@
   var doc = document;
   function $(sel, root) { return (root || doc).querySelector(sel); }
   function $$(sel, root) { return [].slice.call((root || doc).querySelectorAll(sel)); }
-  // The icon sprite at the address this page links it at, version and all.
-  var firstIcon = doc.querySelector("use[href*='icons.svg']");
-  var SPRITE = firstIcon ? firstIcon.getAttribute("href").split("#")[0] : "assets/icons.svg";
   var reduce = window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)")
     : { matches: false };
@@ -56,49 +53,6 @@
   } else {
     hiddenBlocks.forEach(function (el) { el.classList.add("in"); });
   }
-
-  /* ---------- videos ----------
-   A [data-film] link plays its video over the page. It is a plain link to
-   YouTube, so it still goes somewhere without this. The player is only
-   loaded once it is asked for. */
-
-  function player(id, title, autoplay) {
-    var frame = doc.createElement("iframe");
-    frame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?rel=0" + (autoplay ? "&autoplay=1" : "");
-    frame.title = title;
-    frame.loading = "lazy";
-    frame.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
-    frame.setAttribute("allowfullscreen", "");
-    frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-    return frame;
-  }
-
-  var film = null;
-  function openFilm(id, title) {
-    if (!film) {
-      film = doc.createElement("dialog");
-      film.className = "film";
-      film.innerHTML =
-        '<button type="button" class="film-close" aria-label="Close">' +
-        '<svg class="icon" aria-hidden="true"><use href="' + SPRITE + '#x"/></svg></button>' +
-        '<div class="film-frame"></div>';
-      doc.body.appendChild(film);
-      film.addEventListener("click", function (e) {
-        if (e.target === film || (e.target.closest && e.target.closest(".film-close"))) film.close();
-      });
-      // Dropping the player is what stops the sound.
-      film.addEventListener("close", function () { $(".film-frame", film).textContent = ""; });
-    }
-    film.setAttribute("aria-label", title);
-    $(".film-frame", film).appendChild(player(id, title, true));
-    film.showModal();
-  }
-  doc.addEventListener("click", function (e) {
-    var link = e.target.closest && e.target.closest("[data-film]");
-    if (!link || !window.HTMLDialogElement) return;
-    e.preventDefault();
-    openFilm(link.getAttribute("data-film"), link.getAttribute("data-film-title") || "Video");
-  });
 
   /* ---------- the phone's run (Overview) ----------
    "How it works" holds the four steps and a copy of the hero's phone on one
