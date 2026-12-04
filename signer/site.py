@@ -41,7 +41,7 @@ PARTIALS = ("head", "nav", "footer")
 # the file's contents, so a changed file is a new address.
 VERSIONED = ("site.css", "site.js", "icons.svg")
 VERSIONED_LINK = re.compile(r'assets/(' + "|".join(re.escape(n) for n in VERSIONED) + r')(?=["#])')
-HEADLINE = "Install SideInstaller"
+HEADLINE = "SideInstaller install guide"
 # install.html has no line under its headline; the paused and beta pages do.
 TAGLINE = ""
 # While siboot's steps can't be followed (Open Minis off the App Store, from
