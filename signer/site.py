@@ -42,7 +42,8 @@ PARTIALS = ("head", "nav", "footer")
 VERSIONED = ("site.css", "site.js", "icons.svg")
 VERSIONED_LINK = re.compile(r'assets/(' + "|".join(re.escape(n) for n in VERSIONED) + r')(?=["#])')
 HEADLINE = "Install SideInstaller"
-TAGLINE = "One command on the iPhone you want to set up. No computer, no certificate."
+# install.html has no line under its headline; the paused and beta pages do.
+TAGLINE = ""
 # While siboot's steps can't be followed (Open Minis off the App Store, from
 # 2026-11-28 until siboot 1.0.0 moved to rootshell; a-Shell since 2.0.0),
 # install.html folds them into a closed section under Legacy ({{SIBOOT_FOLD_OPEN}} … {{SIBOOT_FOLD_CLOSE}})
@@ -133,7 +134,7 @@ def install_tokens(state: dict, *, manifest_base: str, page_title: str, headline
     return {
         "{{PAGE_TITLE}}": _esc(page_title),
         "{{HEADLINE}}": _esc(headline),
-        "{{APP_TAGLINE}}": _esc(tagline),
+        "{{APP_TAGLINE}}": f'<p class="lead rise" style="--i:1">{_esc(tagline)}</p>' if tagline else "",
         "{{LAST_UPDATED}}": paris.strftime("%d %b %Y, %H:%M CET"),
         "{{LATEST_RELEASE_URL}}": _esc(download_url),
         "{{REPO_NOTE}}": (f"Built automatically · signed with {_count(len(entries), 'certificate')}, "
