@@ -1,0 +1,90 @@
+<!-- The private-certificate store's Terms of Sale and privacy notice, a DRAFT
+     for someone qualified to read before launch. signer/site.py adds these
+     parts to terms.html (which comes from FrizzleM/SideInstaller) only while
+     the store is on, so none of it is public before then:
+       @contents  after the page's own contents entries
+       @intro     after the page's intro
+       @privacy   at the end of the page's own Privacy section
+       @sections  before the page's footer; {{num}} continues its numbering
+     A mark element with the class todo marks anything still to fill in or
+     decide. The site won't deploy with STORE_OPEN on while one is left. -->
+
+<!-- @contents -->
+      <li><a href="#sale">Terms of Sale: Private Certificates</a></li>
+      <li><a href="#sale-privacy">Privacy: Private Certificates</a></li>
+
+<!-- @intro -->
+    <p class="intro">Buying a private certificate is covered by the <a href="#sale">Terms of Sale</a>, and the data it needs by <a href="#sale-privacy">its privacy notice</a>.</p>
+
+<!-- @privacy -->
+    <p>Buying a private certificate means sharing some data with the seller: see <a href="#sale-privacy">Privacy: Private Certificates</a>.</p>
+
+<!-- @sections -->
+  <section id="sale">
+    <h2 class="sec"><span class="num">{{num}}</span>Terms of Sale: Private Certificates</h2>
+    <p class="updated" style="margin:0 0 16px">In force from 10 December 2026</p>
+    <p>These Terms of Sale apply when you buy a private certificate at <a href="certificate.html">sideinstaller.net/certificate.html</a>. The Terms of Service above apply too; where the two differ about a purchase, these Terms of Sale apply. <b>Nothing in them limits the rights consumer law gives you.</b></p>
+    <ol>
+      <li><b>Who sells.</b> The seller ("we") is Tommaso d'Addio, in Italy, at <a href="mailto:stickymeme.questions@gmail.com">stickymeme.questions@gmail.com</a>. Stripe takes the payment on our behalf.</li>
+      <li><b>What you buy.</b> A signing certificate and a provisioning profile registered to one iPhone or iPad, identified by its UDID: a Distribution <code>.p12</code> and <code>.mobileprovision</code>, in a zip. It's valid for one year from the day it's issued, and it's a single purchase: nothing renews, and next year's certificate is a new order. You import it into a signing app of your choice (such as Feather, ESign or KSign) to sign apps, which then install on that device only. It can't be moved to another device.</li>
+      <li><b>Where it comes from.</b> The certificate is issued by a third-party supplier, WSF (<a href="https://wsfstore.cc" target="_blank" rel="noopener">wsfstore.cc</a>), from Apple developer accounts that it holds. Neither we nor the supplier are affiliated with Apple. <b>Apple can revoke any certificate at any time, for any reason, and apps signed with a revoked certificate stop opening.</b> That's how these certificates work, and what happens then is set out in point 8.</li>
+      <li><b>Price and payment.</b> €6 for one certificate, paid once. The price shown before you pay is all you pay: the seller isn't registered for VAT, so none is added. You pay by card, Apple Pay or Google Pay, through Stripe. We never see your card details.</li>
+      <li><b>Your order.</b> You give the UDID of the device and say whether it's an iPhone or an iPad, tick the box on the order page and in Stripe's checkout, and pay. The contract is made when Stripe confirms the payment.
+        <ul>
+          <li><b>Check the UDID.</b> The certificate is issued for exactly the UDID you give. It can't be moved to another one afterwards, so one typed wrong isn't replaced or refunded.</li>
+          <li><b>One certificate per device at a time.</b> If one was issued for the same UDID in the last 30 days, the order page won't take another. If a second payment for that device gets through anyway, it's refunded in full, automatically.</li>
+        </ul>
+      </li>
+      <li><b>Delivery.</b> The certificate is usually issued within seconds of the payment. You download it from your order's page, which opens after you pay; Stripe's email links to it too. You can download it again from there for as long as it's valid. <b>That page's address is the key to your certificate: anyone who has it can download it, so keep it to yourself.</b> If the certificate can't be issued within 6 hours of the payment, for any reason, you're refunded in full, automatically.</li>
+      <li><b>No withdrawal once it's issued.</b> Online purchases can normally be cancelled within 14 days. For digital content, that right ends once supply has started, if you asked for it to start straight away and acknowledged that you'd lose the right. You do both before paying, by ticking the box ("Issue it straight away. I understand I can't withdraw once it's issued, and I accept the Terms of Sale") on the order page and in Stripe's checkout. So once the certificate is issued, you can't withdraw from the purchase. Until it's issued, nothing is supplied, and an order that's never issued is refunded in full.</li>
+      <li><b>If Apple revokes it.</b>
+        <ul>
+          <li><b>On iPhone, within 30 days of being issued:</b> we replace it free of charge with a new certificate for the same device. Ask on the <a href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener">SideInstaller Discord</a> or by email, giving the email address you paid with.</li>
+          <li><b>On iPhone after 30 days, and on iPad at any time:</b> there's no replacement and no refund. The order page says so before you pay.</li>
+        </ul>
+        <p>This is separate from your legal guarantee. If the certificate wasn't as described when it was supplied (the files don't work, or it never let you install apps on the device it was made for), tell us and we'll replace it or, if we can't, refund you, as consumer law provides.</p>
+      </li>
+      <li><b>What you sign with it.</b> <a href="#responsibilities">Your Responsibilities</a> in the Terms of Service apply to the apps you sign and install with the certificate: only software you have the right to install, and no piracy.</li>
+      <li><b>Support.</b> Ask on the <a href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener">SideInstaller Discord</a> or email <a href="mailto:stickymeme.questions@gmail.com">stickymeme.questions@gmail.com</a>, with the email address you paid with.</li>
+      <li><b>Liability.</b> Except where the law doesn't allow it to be limited, our liability for a purchase is limited to the price you paid for it. The Terms of Service's "No Warranty" and "Limitation of Liability" sections don't reduce your rights as a consumer buying a certificate.</li>
+      <li><b>Changes, law and courts.</b> The Terms of Sale that apply to a purchase are the ones shown when you paid; later changes don't apply to it. Italian law governs them, without taking away any protection the law of the country where you live gives you as a consumer. As a consumer, you can take a dispute to the courts where you live.</li>
+    </ol>
+  </section>
+
+  <section id="sale-privacy">
+    <h2 class="sec"><span class="num">{{num}}</span>Privacy: Private Certificates</h2>
+    <p>The app itself sends nothing to us. A private certificate is different: to make one for your device and take the payment, the store needs some data, described here.</p>
+    <ol>
+      <li><b>Who's responsible.</b> The controller is the seller named in the Terms of Sale: Tommaso d'Addio, in Italy. For anything in this notice, email <a href="mailto:stickymeme.questions@gmail.com">stickymeme.questions@gmail.com</a>.</li>
+      <li><b>What we collect, and why.</b>
+        <ul>
+          <li><b>Your device's UDID and model, and whether it's an iPhone or an iPad,</b> to make the certificate for that device. They come from the UDID profile, which reads only the UDID and the model (not the serial number, the IMEI or anything else), or from what you type. Reading them stores nothing: they're kept only once you start an order. Until you close the tab, the order page also remembers the device in your browser's session storage.</li>
+          <li><b>Your email address,</b> which you give Stripe at checkout and Stripe passes to us, to help you if you ask for support or a replacement.</li>
+          <li><b>The payment:</b> Stripe takes your card details. We only see the amount, the currency and Stripe's reference for it.</li>
+          <li><b>A scrambled form (a hash) of your IP address,</b> when you start a checkout, so one address can't start more than five in ten minutes.</li>
+          <li><b>Your order:</b> its state, its dates, the supplier's reference for the certificate, and any refund.</li>
+        </ul>
+        <p>We need these to sell you the certificate (Article 6(1)(b) GDPR). The IP hash protects the store from abuse, a legitimate interest (Article 6(1)(f)). Payment records are also kept because tax law requires them (Article 6(1)(c)). The store uses no cookies and no analytics, and nothing is sold or used for advertising.</p>
+      </li>
+      <li><b>Who else receives it.</b>
+        <ul>
+          <li><b>Stripe</b>, which takes the payment: your email address, your payment details, and the UDID, which appears on the invoice. For some purposes (preventing fraud, meeting its own legal duties) Stripe decides how to use the data itself, under <a href="https://stripe.com/privacy" target="_blank" rel="noopener">its own privacy policy</a>.</li>
+          <li><b>WSF</b> (<a href="https://wsfstore.cc" target="_blank" rel="noopener">wsfstore.cc</a>), the certificate supplier: only the UDID and the kind of device, to issue the certificate.</li>
+          <li><b>Apple</b>: the supplier registers the UDID in an Apple developer account, which is how any certificate is made for a device. Apple handles it under <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">its own privacy policy</a>.</li>
+          <li><b>Cloudflare</b>, which runs the store and keeps its database, in Western Europe. It also keeps technical logs of the store's requests for a few days.</li>
+          <li><b>Discord</b>, where the store's alerts reach us: they name Stripe's payment reference, the kind of device and the last six characters of the UDID, never your email address.</li>
+        </ul>
+        <p>Stripe, Cloudflare and Discord are based in the United States, and data that goes to them from the European Economic Area is covered by the EU–US Data Privacy Framework or the European Commission's standard contractual clauses. <b>WSF doesn't say who runs it or in which country</b>, so its country may not be one the EU considers to protect data adequately, and there's no agreement with it that would make up for that. Sending it the UDID and the kind of device is still allowed, because there's no other way to issue the certificate you're buying (Article 49(1)(b) GDPR). That's why nothing else goes to WSF.</p>
+      </li>
+      <li><b>How long it's kept.</b>
+        <ul>
+          <li>The IP hash: a day.</li>
+          <li>An order that was never paid: 7 days.</li>
+          <li>Your email address: 13 months from the order, the certificate's year and a month for support.</li>
+          <li>The UDID, the model and the rest of a paid order: for as long as the store runs, so it can tell whether a device already has a certificate and look an order up when you ask about it. You can ask for yours to be deleted at any time (see Your rights).</li>
+          <li>Stripe keeps its payment records for as long as the law requires it to.</li>
+        </ul>
+      </li>
+      <li><b>Your rights.</b> You can ask to see the data we hold about you, to correct it, to delete it, to limit what we do with it, to object to it being used, and to have a copy to take elsewhere. Email <a href="mailto:stickymeme.questions@gmail.com">stickymeme.questions@gmail.com</a>, with the email address you paid with. Deleting an order while its certificate is still valid ends downloads from its page. You can also complain to the Italian data protection authority, the <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>, or to the one where you live.</li>
+    </ol>
+  </section>

@@ -36,6 +36,11 @@ STATIC_FILES = ("favicon-32.png", "favicon-192.png", "app-icon.png",
 # Pages that say the same thing whatever the release holds.
 PLAIN_PAGES = ("index.html", "help.html")
 PARTIALS = ("head", "nav", "footer")
+# The store's Terms of Sale and privacy notice, which go into terms.html only
+# while the store is on (see the file's own comment), and the mark on what's
+# still to fill in.
+STORE_TERMS = "terms-store.html"
+STORE_TERMS_TODO = 'class="todo"'
 # Shared files every page links to. GitHub Pages lets browsers keep any file
 # for ten minutes, so a page deployed after them could meet the copies from
 # before and draw with the old styles and icons. Each link carries a hash of
@@ -213,6 +218,31 @@ def store_tokens(store_open: bool, store_api: str) -> dict[str, str]:
     return tokens
 
 
+def store_terms(page: str, partial: str) -> str:
+    """terms.html with the store's Terms of Sale and privacy notice added: the
+    partial's @contents, @intro, @privacy and @sections parts, each where its
+    comment says. Fails rather than leave a part out, since Stripe's checkout
+    links to terms.html#sale."""
+    parts = dict(re.findall(r"<!-- @(\w+) -->\n(.*?)(?=\n<!-- @|\Z)", partial, re.S))
+    missing = sorted({"contents", "intro", "privacy", "sections"} - parts.keys())
+    if missing:
+        raise Fatal(f"site/partials/{STORE_TERMS} has no {', '.join(missing)} part")
+    # The new sections carry on from the page's own numbering.
+    num = iter(range(page.count('<span class="num">') + 1, 1000))
+    sections = re.sub(r"\{\{num\}\}", lambda _: str(next(num)), parts["sections"])
+    for pattern, text, where in (
+        (r'(<nav class="toc".*?)(\n[ \t]*</ol>)', parts["contents"], "its contents"),
+        (r'(<p class="intro">.*?</p>)()', parts["intro"], "its intro"),
+        (r'(<section id="privacy">.*?)(\n[ \t]*</section>)', parts["privacy"], "its Privacy section"),
+        (r'()(\n[ \t]*<footer class="footer">)', sections, "its footer"),
+    ):
+        page, found = re.subn(pattern, lambda m: m.group(1) + "\n" + text.rstrip("\n") + m.group(2),
+                              page, count=1, flags=re.S)
+        if not found:
+            raise Fatal(f"terms.html has changed: the store's terms can't find {where} to go into")
+    return page
+
+
 def asset_versions(assets: Path) -> dict[str, str]:
     return {name: hashlib.sha256((assets / name).read_bytes()).hexdigest()[:10] for name in VERSIONED}
 
@@ -302,6 +332,7 @@ def build(*, root: Path, out: Path, static_dir: Path, site_url: str, signed_repo
           store_api: str | None = None) -> None:
     """`store_open` and `store_api` stand in for STORE_OPEN and STORE_API, to
     preview the store against a local copy of its API."""
+    preview = store_open is not None
     store_open = STORE_OPEN if store_open is None else store_open
     store_api = store_api or STORE_API
     site_url = "https://" + site_url.split("://", 1)[-1].rstrip("/")   # itms-services needs https
@@ -385,8 +416,18 @@ def build(*, root: Path, out: Path, static_dir: Path, site_url: str, signed_repo
     shutil.copytree(site / "assets", out / "assets",
                     ignore=None if store_open else shutil.ignore_patterns("store.js"))
     for name in STATIC_FILES:
-        if (static_dir / name).exists():
-            shutil.copyfile(static_dir / name, out / name)
-        else:
+        if not (static_dir / name).exists():
             warn(f"{name} is missing from {static_dir}; the site goes out without it")
+        elif name == "terms.html" and store_open:
+            partial = (site / "partials" / STORE_TERMS).read_text(encoding="utf-8")
+            if STORE_TERMS_TODO in partial:
+                if not preview:
+                    raise Fatal(f"STORE_OPEN is on, but the store's Terms of Sale still have parts to fill in "
+                                f"(marked {STORE_TERMS_TODO} in site/partials/{STORE_TERMS})")
+                warn("terms.html: the store's Terms of Sale are a draft, with parts still to fill in")
+            terms = store_terms((static_dir / name).read_text(encoding="utf-8"), partial)
+            (out / name).write_text(terms, encoding="utf-8")
+            log("   terms.html: with the store's Terms of Sale and privacy notice")
+        else:
+            shutil.copyfile(static_dir / name, out / name)
     log(f"   site assembled in {out}")
