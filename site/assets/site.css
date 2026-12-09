@@ -844,6 +844,85 @@ kbd{
   overflow-wrap:anywhere; -webkit-hyphens:none; hyphens:none; -webkit-user-select:all; user-select:all;
 }
 
+/* ---------- the private certificate: its promos, and certificate.html ----------
+   Promos are the site's own card, a line and a button: no badges, no colour
+   of their own. The page is Install's steps again, then the order. */
+
+.promo{
+  display:flex; align-items:center; gap:16px; max-width:40rem; padding:16px 16px 16px 20px;
+  background:var(--card); border:1px solid var(--hairline); border-radius:var(--r-card);
+}
+.promo > .icon{font-size:22px; color:var(--accent)}
+.promo p{flex:1; min-width:0; font-size:15px; line-height:1.47; color:var(--text-2)}
+.promo b{display:block; color:var(--text); font-weight:500}
+.promo .btn{flex:none}
+/* Overview: across the page, over "Start on your iPhone". */
+.promo-wide{max-width:none; margin-bottom:16px; padding:20px 20px 20px 28px}
+@media (max-width:519px){
+  .promo{flex-wrap:wrap}
+  .promo p{flex-basis:calc(100% - 38px)}
+  .promo .btn{width:100%}
+}
+
+.btn:disabled{opacity:.6; cursor:progress}
+.form-error{max-width:40rem; font-size:15px; line-height:1.5; color:var(--negative)}
+.store-note{margin-top:40px}
+.store-note > p{margin-top:8px; color:var(--text-2)}
+.store .flow{margin-top:40px}
+.store .gate{margin-top:24px}
+
+.device{display:flex; align-items:center; gap:16px; max-width:40rem; padding:16px 20px}
+.device > .icon{font-size:24px; color:var(--accent)}
+.device-main{flex:1; min-width:0}
+.device-main b{display:block; font-weight:600}
+.device-main code{display:block; margin-top:2px; font:400 13px/1.5 var(--mono); color:var(--text-2); overflow-wrap:anywhere}
+/* On a phone, Change goes under the UDID, so the UDID keeps one line and
+   never breaks at its dash. */
+@media (max-width:519px){
+  .device{flex-wrap:wrap; row-gap:8px}
+  .device-main{flex-basis:calc(100% - 40px)}
+  .device .link{margin-left:40px}
+}
+/* Spaced like .flow-body, counting only what's shown. */
+.device-pick > :not([hidden]) ~ :not([hidden]){margin-top:16px}
+.device-pick .howto{margin-top:8px}
+
+.paste{max-width:40rem}
+.paste > summary{display:inline-flex; color:var(--accent); cursor:pointer; list-style:none}
+.paste > summary::-webkit-details-marker{display:none}
+.paste > summary:hover{text-decoration:underline; text-underline-offset:3px}
+.paste-form{display:flex; flex-direction:column; align-items:flex-start; gap:12px; margin-top:16px}
+.paste-form .field{width:100%}
+.paste-form .field input{padding-left:14px; font-family:var(--mono)}
+
+.included{max-width:40rem}
+.included li{display:flex; align-items:flex-start; gap:12px; padding:6px 0; font-size:16px; line-height:1.5; color:var(--text-2)}
+.included .icon{margin-top:4px; font-size:16px; stroke-width:2.2; color:var(--positive)}
+.included .is-no .icon{color:var(--warning)}
+
+/* The order, as the app draws a run: a ring per step, a dot while it's in
+   flight, a tick once it's done. */
+.order-card{max-width:40rem; margin-top:40px; padding:28px}
+.order-steps li{display:flex; align-items:center; gap:14px; padding:6px 0; font-size:17px; color:var(--muted); transition:color var(--mid) var(--ease)}
+.order-steps li.is-now,.order-steps li.is-done{color:var(--text)}
+.order-steps .node::after{
+  content:""; position:absolute; width:6px; height:6px; border-radius:50%; background:var(--accent);
+  opacity:0; transition:opacity var(--mid) var(--ease);
+}
+.order-steps .is-now .node{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.order-steps .is-now .node span,.order-steps .is-done .node span{opacity:0}
+.order-steps .is-now .node::after{opacity:1}
+.order-steps .is-done .node{background:var(--control); box-shadow:inset 0 0 0 1px var(--hairline)}
+.order-steps .is-done .node .icon{opacity:1}
+.order-msg{margin-top:16px; font-size:16px; line-height:1.5; color:var(--text-2)}
+.order-steps[hidden] + .order-msg{margin-top:0}
+.order-actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:20px}
+.order-ready{margin-top:24px; padding-top:24px; border-top:1px solid var(--hairline)}
+.order-ready > * + *{margin-top:16px}
+.order-after{max-width:40rem; margin-top:48px}
+.order-after .howto{margin-top:16px}
+.order-after .small{margin-top:16px}
+
 /* ---------- a single card on an empty page (closed beta) ---------- */
 
 .solo{min-height:calc(100vh - var(--nav-h)); min-height:calc(100svh - var(--nav-h)); display:grid; place-items:center; padding:48px var(--gutter)}

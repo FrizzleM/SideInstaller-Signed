@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Private certificate · SideInstaller</title>
+<meta name="description" content="A signing certificate registered to your iPhone or iPad alone. {{STORE_PRICE}} for a year.">
+<!-- The store's API, which assets/store.js talks to. -->
+<meta name="store-api" content="{{STORE_API}}">
+{{HEAD}}
+<script src="assets/store.js" defer></script>
+</head>
+<body>
+{{NAV}}
+
+<main class="wrap wrap-narrow store" id="store">
+
+  <header class="page-head">
+    <h1 class="display rise" id="storeTitle">Your own certificate</h1>
+    <p class="lead rise" style="--i:1" id="storeLead">A signing certificate registered to your iPhone or iPad alone, not shared like the ones under Legacy. {{STORE_PRICE}} for a year.</p>
+  </header>
+
+  <noscript><p class="panel store-note">This page needs JavaScript to take an order.</p></noscript>
+
+  <!-- assets/store.js shows these: the store can't sell (sold out, paused or
+       unreachable), or the buyer is back from Stripe without paying. -->
+  <div class="panel store-note" id="closed" role="status" hidden>
+    <h2 class="title" id="closedTitle"></h2>
+    <p id="closedText"></p>
+  </div>
+  <p class="aside store-note" id="cancelNote" role="status" hidden>Payment cancelled. Nothing was charged.</p>
+
+  <!-- Buying: the device, then the payment. -->
+  <div class="flow" id="buy">
+
+    <section class="flow-step" id="device">
+      <div class="flow-rail"><span class="node"><span>1</span></span></div>
+      <div>
+        <h2>Your device</h2>
+        <p>A certificate is made for one device, identified by its UDID.</p>
+        <div class="flow-body">
+
+          <div class="device-pick" id="deviceEmpty">
+            <p class="aside" id="elsewhere" hidden>Open this page in Safari on the iPhone or iPad the certificate is for, or paste its UDID below.</p>
+            <div id="profileWay">
+              <a class="btn btn-primary" href="{{STORE_API}}/udid.mobileconfig">
+                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#phone"/></svg>Get my UDID
+              </a>
+              <ol class="howto">
+                <li>Safari asks to download a profile: tap <b>Allow</b>.</li>
+                <li>Open <b>Settings</b>, tap <b>Profile Downloaded</b>, then <b>Install</b>. It says <b>Not Verified</b> because it isn't signed. It only reads the UDID and the model.</li>
+                <li>Safari brings you back here with the UDID filled in. Nothing stays installed.</li>
+              </ol>
+            </div>
+            <p class="form-error" id="udidError" role="alert" hidden></p>
+
+            <details class="paste" id="paste">
+              <summary>Paste the UDID instead</summary>
+              <form class="paste-form" id="pasteForm" novalidate>
+                <div class="field">
+                  <input id="udidInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                         placeholder="00008130-001A2B3C4D5E6F70" aria-label="UDID">
+                </div>
+                <div class="seg" role="group" aria-label="Device">
+                  <button type="button" aria-pressed="false" data-kind="iphone">iPhone</button>
+                  <button type="button" aria-pressed="false" data-kind="ipad">iPad</button>
+                </div>
+                <p class="small">On a Mac, it's in Finder: connect the device, select it, and click the line under its name until the UDID shows.</p>
+                <p class="form-error" id="pasteError" role="alert" hidden></p>
+                <button type="submit" class="btn btn-secondary">Use this UDID</button>
+              </form>
+            </details>
+          </div>
+
+          <div class="panel device" id="deviceCard" hidden>
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#phone"/></svg>
+            <div class="device-main">
+              <b id="deviceName"></b>
+              <code id="deviceUdid"></code>
+            </div>
+            <button type="button" class="link" id="deviceChange">Change</button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="flow-step" id="pay">
+      <div class="flow-rail"><span class="node"><span>2</span></span></div>
+      <div>
+        <h2>Pay</h2>
+        <p>{{STORE_PRICE}}, once, by card, Apple Pay or Google Pay. Stripe takes the payment.</p>
+        <div class="flow-body">
+          <ul class="included">
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>A signing certificate and provisioning profile for this device, in a zip</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Valid for a year from the day it's issued</span></li>
+            <li id="coverIphone"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>On iPhone, replaced free if Apple revokes it in its first 30 days</span></li>
+            <li class="is-no" id="coverIpad"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#info"/></svg><span>On iPad, no replacement if Apple revokes it</span></li>
+          </ul>
+          <label class="gate">
+            <input type="checkbox" id="accept">
+            <span class="box" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#check"/></svg></span>
+            <span>Issue it straight away. I understand I can't withdraw once it's issued, and I accept the <a href="terms.html#sale" target="_blank" rel="noopener">Terms of Sale</a>.</span>
+          </label>
+          <p class="form-error" id="buyError" role="alert" hidden></p>
+          <div><button type="button" class="btn btn-primary btn-lg" id="buyBtn">Pay {{STORE_PRICE}}</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="flow-step" id="get">
+      <div class="flow-rail"><span class="node"><span>3</span></span></div>
+      <div>
+        <h2>Download it</h2>
+        <p>It's issued as soon as the payment goes through, usually within seconds. Then import it into your signing app.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- An order: straight after paying, or from the link in Stripe's email. -->
+  <section class="order" id="order" hidden>
+    <div class="panel order-card">
+      <ol class="order-steps" id="orderSteps" hidden>
+        <li data-now="Confirming the payment" data-done="Payment received"><span class="node"><span>1</span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg></span><span>Payment</span></li>
+        <li data-now="Issuing the certificate" data-done="Certificate issued"><span class="node"><span>2</span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg></span><span>Certificate</span></li>
+      </ol>
+      <p class="order-msg" id="orderMsg" role="status" aria-live="polite">Looking up your order…</p>
+      <div class="order-actions" id="orderActions" hidden>
+        <button type="button" class="btn btn-secondary" id="orderRetry" hidden>Check again</button>
+        <a class="btn btn-secondary" id="orderAgain" href="certificate.html" hidden>Start again</a>
+        <a class="btn btn-secondary" id="orderHelp" href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener" hidden>Ask on Discord</a>
+      </div>
+      <div class="order-ready" id="orderReady" hidden>
+        <a class="btn btn-primary btn-lg" id="zipLink" href="#">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>Download certificate
+        </a>
+        <p class="form-error" id="downloadError" role="alert" hidden>The download didn't work. Try again in a minute.</p>
+        <div>
+          <p class="small">The .p12's password</p>
+          <div class="cmd"><code id="password"></code><button type="button" class="btn btn-sm btn-secondary copy-btn"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span>Copy</span></button></div>
+        </div>
+        <p class="meta" id="validity"></p>
+      </div>
+    </div>
+
+    <div class="order-after" id="orderAfter" hidden>
+      <h2 class="title">Using it</h2>
+      <ol class="howto">
+        <li>Open the zip in <b>Files</b>. It unpacks into a folder.</li>
+        <li>In your signing app (Feather, ESign, KSign…), import the <b>.p12</b> and the <b>.mobileprovision</b> from its <b>Distribution</b> folder, with the password above.</li>
+        <li>Sign SideInstaller, or any other app, with it.</li>
+      </ol>
+      <p class="small">Keep this page's address to download the certificate again; the email from Stripe links here too. Don't share it: anyone with it can download your certificate.</p>
+    </div>
+  </section>
+
+  <section class="block" id="questions">
+    <h2 class="headline">Questions</h2>
+    <div class="faq prose">
+      <details>
+        <summary>What can I do with it?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
+        <div>
+          <p>Sign SideInstaller, or any other app, in a signing app such as Feather, ESign or KSign, and install it on the device the certificate is registered to.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Can I use it on another device?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
+        <div>
+          <p>No. It's registered to one UDID, and what you sign with it installs on that device only.</p>
+        </div>
+      </details>
+      <details>
+        <summary>What if Apple revokes it?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
+        <div>
+          <p>Apple can revoke any certificate. On iPhone, one revoked in its first 30 days is replaced free: ask on the <a href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener">Discord</a>, with the email you paid with. On iPad there's no replacement.</p>
+        </div>
+      </details>
+      <details>
+        <summary>What happens after a year?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
+        <div>
+          <p>It expires, and apps signed with it stop opening. Buy a new one for the same device and sign them again.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Can I get a refund?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
+        <div>
+          <p>Not once it's issued: you agree to that before paying. If it can't be issued, you're refunded in full automatically.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+{{FOOTER}}
+</body>
+</html>

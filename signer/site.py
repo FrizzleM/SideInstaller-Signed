@@ -4,6 +4,7 @@
   install.html  the latest stable release, one row per signed certificate
   beta.html     the newest prerelease, or site/beta-closed.html without one
   help.html     tutorials, questions, the community and donations
+  certificate.html  the private-certificate store, while STORE_OPEN
   assets/       the stylesheet, the script, the icons and the images
   stable/       install.html's OTA manifests, each pointing at an IPA on the release
   beta/         beta.html's
@@ -39,7 +40,7 @@ PARTIALS = ("head", "nav", "footer")
 # for ten minutes, so a page deployed after them could meet the copies from
 # before and draw with the old styles and icons. Each link carries a hash of
 # the file's contents, so a changed file is a new address.
-VERSIONED = ("site.css", "site.js", "icons.svg")
+VERSIONED = ("site.css", "site.js", "icons.svg", "store.js")
 VERSIONED_LINK = re.compile(r'assets/(' + "|".join(re.escape(n) for n in VERSIONED) + r')(?=["#])')
 HEADLINE = "SideInstaller install guide"
 # install.html has no line under its headline; the paused and beta pages do.
@@ -61,6 +62,61 @@ BETA_HEADLINE = "Install the beta"
 # certificates: beta.html opens Legacy ({{LEGACY_OPEN}}) and says so.
 BETA_TAGLINE = ("A beta test build, not the public release. Install it from a certificate "
                 "under Legacy: siboot's steps install the public release.")
+# The private certificates: certificate.html sells one for a device through
+# the store's API (a service of its own, at STORE_API), and promos for it sit
+# on Install, Overview, Help and in the footer. False leaves all of it out of
+# the site. Once sales have started, leave it True: Stripe's emails link to
+# certificate.html. To stop selling for a while, switch the store's own
+# SALES_OPEN off instead, and the page says it isn't selling.
+STORE_OPEN = False
+STORE_API = "https://api.sideinstaller.net"
+STORE_PRICE = "€6"
+# The promos, in the order they appear: inside Legacy above the certificates,
+# beside Install's help panel, over Overview's last panel, then Help's answers
+# and the footer's link. {price} is STORE_PRICE.
+STORE_PROMOS = {
+    "{{STORE_PROMO_LEGACY}}": (
+        '<div class="promo">\n'
+        '          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg>\n'
+        '          <p><b>Rather have a certificate of your own?</b> One registered to your device alone, '
+        'not shared like these. {price} for a year.</p>\n'
+        '          <a class="btn btn-sm btn-secondary" href="certificate.html">Get yours</a>\n'
+        '        </div>'),
+    "{{STORE_PANEL}}": (
+        '<div class="panel">\n'
+        '      <h2 class="title">Your own certificate</h2>\n'
+        '      <p>A signing certificate registered to your iPhone or iPad alone, not shared like the ones '
+        'under Legacy. {price} for a year.</p>\n'
+        '      <a class="btn btn-secondary" href="certificate.html">Learn more</a>\n'
+        '    </div>'),
+    "{{STORE_PROMO_START}}": (
+        '<div class="promo promo-wide" data-reveal>\n'
+        '      <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg>\n'
+        '      <p><b>Rather not share a certificate?</b> A private one is registered to your device alone. '
+        '{price} for a year.</p>\n'
+        '      <a class="btn btn-secondary" href="certificate.html">Learn more</a>\n'
+        '    </div>'),
+    "{{STORE_FAQ_PICK}}": (
+        '<p>Rather not share one? A <a href="certificate.html">private certificate</a> is registered to '
+        'your device alone.</p>'),
+    "{{STORE_FAQ}}": (
+        '<details>\n'
+        '        <summary>What\'s a private certificate?<svg class="icon" aria-hidden="true">'
+        '<use href="assets/icons.svg#chevron-down"/></svg></summary>\n'
+        '        <div>\n'
+        '          <p>A signing certificate registered to one iPhone or iPad, by its UDID. The certificates '
+        'under Legacy are shared by everyone who installs from them; a private one is yours alone.</p>\n'
+        '          <p>It\'s {price} for a year. Sign SideInstaller or any other app with it, in a signing '
+        'app such as Feather or ESign. Apple can still revoke any certificate: on iPhone, one revoked in '
+        'its first 30 days is replaced free, and on iPad there\'s no replacement.</p>\n'
+        '          <p><a href="certificate.html">Get a private certificate</a></p>\n'
+        '        </div>\n'
+        '      </details>'),
+    "{{STORE_FAQ_COST}}": (
+        '<p>The <a href="certificate.html">private certificates</a> are an optional extra, sold '
+        'separately. You don\'t need one to install or use SideInstaller.</p>'),
+    "{{STORE_FOOTER}}": '<li><a href="certificate.html">Private certificate</a></li>',
+}
 # The navigation's button, left off the pages it would only point back to.
 NAV_CTA = '<a class="btn btn-sm btn-primary" href="install.html">Install</a>'
 # Points at https://sideinstaller.net/install.html, so only that page shows it.
@@ -143,6 +199,18 @@ def install_tokens(state: dict, *, manifest_base: str, page_title: str, headline
         "{{HANDOFF_QR}}": qr,
         "{{CARDS}}": cards.strip(),
     }
+
+
+def store_tokens(store_open: bool, store_api: str) -> dict[str, str]:
+    """The store's promos and certificate.html's settings, or nothing of the
+    store while it's off. Install's last row is a pair with the store's panel,
+    or its help panel alone."""
+    price = _esc(STORE_PRICE)
+    tokens = {"{{STORE_API}}": _esc(store_api.rstrip("/")), "{{STORE_PRICE}}": price,
+              "{{STORE_PAIR}}": "" if store_open else " single"}
+    for token, html_ in STORE_PROMOS.items():
+        tokens[token] = html_.replace("{price}", price) if store_open else ""
+    return tokens
 
 
 def asset_versions(assets: Path) -> dict[str, str]:
@@ -230,7 +298,12 @@ def load_release(gh: GitHub, repo: str, release: dict, workdir: Path,
 
 def build(*, root: Path, out: Path, static_dir: Path, site_url: str, signed_repo: str,
           main_repo: str, prefix: str, ipa_asset: str, workdir: Path,
-          from_dir: Path | None = None) -> None:
+          from_dir: Path | None = None, store_open: bool | None = None,
+          store_api: str | None = None) -> None:
+    """`store_open` and `store_api` stand in for STORE_OPEN and STORE_API, to
+    preview the store against a local copy of its API."""
+    store_open = STORE_OPEN if store_open is None else store_open
+    store_api = store_api or STORE_API
     site_url = "https://" + site_url.split("://", 1)[-1].rstrip("/")   # itms-services needs https
     host = site_url.split("://", 1)[-1]
     site = root / "site"
@@ -261,7 +334,8 @@ def build(*, root: Path, out: Path, static_dir: Path, site_url: str, signed_repo
 
     # The version every page's footer shows is the stable release's.
     stable = next((state for channel, state, _ in pages if channel == "stable"), None)
-    shared = {"{{APP_VERSION}}": _esc(((stable or {}).get("app") or {}).get("version") or "—")}
+    shared = {"{{APP_VERSION}}": _esc(((stable or {}).get("app") or {}).get("version") or "—"),
+              **store_tokens(store_open, store_api)}
 
     for channel, state, legacy_manifests in pages:
         folder = out / channel
@@ -297,16 +371,19 @@ def build(*, root: Path, out: Path, static_dir: Path, site_url: str, signed_repo
                                         cta=False, versions=versions), encoding="utf-8")
         log(f"   {page}: {state['tag']}, {len(st.signed(state))} row(s)")
 
-    for page in PLAIN_PAGES:
+    for page in PLAIN_PAGES + (("certificate.html",) if store_open else ()):
         template = (site / page).read_text(encoding="utf-8")
         (out / page).write_text(compose(template, parts, shared, current=page, versions=versions), encoding="utf-8")
+    if store_open:
+        log(f"   certificate.html: the store, at {store_api}")
     if not any(channel == "beta" for channel, _, _ in pages):
         closed = site / "beta-closed.html"
         if closed.exists():
             (out / "beta.html").write_text(compose(closed.read_text(encoding="utf-8"), parts, shared,
                                                    versions=versions), encoding="utf-8")
             log("   beta.html: no prerelease, so the closed-beta page")
-    shutil.copytree(site / "assets", out / "assets")
+    shutil.copytree(site / "assets", out / "assets",
+                    ignore=None if store_open else shutil.ignore_patterns("store.js"))
     for name in STATIC_FILES:
         if (static_dir / name).exists():
             shutil.copyfile(static_dir / name, out / name)

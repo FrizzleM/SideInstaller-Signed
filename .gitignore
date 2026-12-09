@@ -9,3 +9,15 @@ __pycache__/
 *.pyc
 
 .DS_Store
+
+# The private-certificate store's backend and plan, which belong in a private
+# repository of their own rather than this public one.
+/store/
+
+# Local secrets, never committed
+.dev.vars
+.env
+.env.*
+
+# The cf CLI's local cache (names the Cloudflare account)
+.cloudflare/

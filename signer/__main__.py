@@ -44,6 +44,10 @@ def main(argv: list[str] | None = None) -> int:
     site_p.add_argument("--static-dir", type=Path, default=Path(os.environ.get("STATIC_DIR") or root / "main-repo"))
     site_p.add_argument("--site-url", default=os.environ.get("SITE_URL") or "https://sideinstaller.net")
     site_p.add_argument("--from-dir", type=Path, help="build from a dry run's output instead of the releases")
+    site_p.add_argument("--store-open", action="store_true", default=None,
+                        help="include the private-certificate store, whatever STORE_OPEN in signer/site.py says")
+    site_p.add_argument("--store-api", help="the store's API, such as a local one to preview against "
+                                            "(default: STORE_API in signer/site.py)")
 
     args = parser.parse_args(argv)
     # Let a cancelled run clean up (the keychain above all) on its way out.
@@ -61,7 +65,8 @@ def main(argv: list[str] | None = None) -> int:
             build(root=root, out=args.out.resolve(), static_dir=args.static_dir.resolve(),
                   site_url=args.site_url, signed_repo=cfg.signed_repo, main_repo=cfg.main_repo,
                   prefix=cfg.prefix, ipa_asset=cfg.ipa_asset, workdir=cfg.workdir / "site",
-                  from_dir=args.from_dir.resolve() if args.from_dir else None)
+                  from_dir=args.from_dir.resolve() if args.from_dir else None,
+                  store_open=args.store_open, store_api=args.store_api)
     except (Fatal, HTTPFailure, CommandError) as exc:
         error(str(exc))
         return 1
