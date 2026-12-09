@@ -12,149 +12,209 @@
 <body>
 {{NAV}}
 
-<main class="wrap wrap-narrow store" id="store">
+<main id="store">
+  <h1 class="visually-hidden">Private certificate</h1>
 
-  <header class="page-head">
-    <h1 class="display rise" id="storeTitle">Your own certificate</h1>
-    <p class="lead rise" style="--i:1" id="storeLead">A signing certificate registered to your iPhone or iPad alone, not shared like the ones under Legacy. {{STORE_PRICE}} for a year.</p>
-  </header>
+  <!-- The purchase, as the app's own setup: one screen at a time under a bar
+       that fills a segment per step. assets/store.js moves between them. -->
+  <div class="setup" id="setup">
 
-  <noscript><p class="panel store-note">This page needs JavaScript to take an order.</p></noscript>
+    <div class="setup-top">
+      <button type="button" class="setup-back is-off" id="back" aria-label="Back" tabindex="-1">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg>
+      </button>
+      <ol class="bars" id="bars" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+      <p class="visually-hidden" id="stepSay" aria-live="polite"></p>
+    </div>
 
-  <!-- assets/store.js shows these: the store can't sell (sold out, paused or
-       unreachable), or the buyer is back from Stripe without paying. -->
-  <div class="panel store-note" id="closed" role="status" hidden>
-    <h2 class="title" id="closedTitle"></h2>
-    <p id="closedText"></p>
-  </div>
-  <p class="aside store-note" id="cancelNote" role="status" hidden>Payment cancelled. Nothing was charged.</p>
+    <noscript><p class="setup-noscript">This page needs JavaScript to take an order.</p></noscript>
 
-  <!-- Buying: the device, then the payment. -->
-  <div class="flow" id="buy">
+    <div class="screens" id="screens">
 
-    <section class="flow-step" id="device">
-      <div class="flow-rail"><span class="node"><span>1</span></span></div>
-      <div>
-        <h2>Your device</h2>
-        <p>A certificate is made for one device, identified by its UDID.</p>
-        <div class="flow-body">
-
-          <div class="device-pick" id="deviceEmpty">
-            <p class="aside" id="elsewhere" hidden>Open this page in Safari on the iPhone or iPad the certificate is for, or paste its UDID below.</p>
-            <div id="profileWay">
-              <a class="btn btn-primary" href="{{STORE_API}}/udid.mobileconfig">
-                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#phone"/></svg>Get my UDID
-              </a>
-              <ol class="howto">
-                <li>Safari asks to download a profile: tap <b>Allow</b>.</li>
-                <li>Open <b>Settings</b>, tap <b>Profile Downloaded</b>, then <b>Install</b>. It says <b>Not Verified</b> because it isn't signed. It only reads the UDID and the model.</li>
-                <li>Safari brings you back here with the UDID filled in. Nothing stays installed.</li>
-              </ol>
-            </div>
-            <p class="form-error" id="udidError" role="alert" hidden></p>
-
-            <details class="paste" id="paste">
-              <summary>Paste the UDID instead</summary>
-              <form class="paste-form" id="pasteForm" novalidate>
-                <div class="field">
-                  <input id="udidInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
-                         placeholder="00008130-001A2B3C4D5E6F70" aria-label="UDID">
-                </div>
-                <div class="seg" role="group" aria-label="Device">
-                  <button type="button" aria-pressed="false" data-kind="iphone">iPhone</button>
-                  <button type="button" aria-pressed="false" data-kind="ipad">iPad</button>
-                </div>
-                <p class="small">On a Mac, it's in Finder: connect the device, select it, and click the line under its name until the UDID shows.</p>
-                <p class="form-error" id="pasteError" role="alert" hidden></p>
-                <button type="submit" class="btn btn-secondary">Use this UDID</button>
-              </form>
-            </details>
-          </div>
-
-          <div class="panel device" id="deviceCard" hidden>
-            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#phone"/></svg>
-            <div class="device-main">
-              <b id="deviceName"></b>
-              <code id="deviceUdid"></code>
-            </div>
-            <button type="button" class="link" id="deviceChange">Change</button>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <section class="flow-step" id="pay">
-      <div class="flow-rail"><span class="node"><span>2</span></span></div>
-      <div>
-        <h2>Pay</h2>
-        <p>{{STORE_PRICE}}, once, by card, Apple Pay or Google Pay. Stripe takes the payment.</p>
-        <div class="flow-body">
-          <ul class="included">
-            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>A signing certificate and provisioning profile for this device, in a zip</span></li>
-            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>Valid for a year from the day it's issued</span></li>
-            <li id="coverIphone"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg><span>On iPhone, replaced free if Apple revokes it in its first 30 days</span></li>
-            <li class="is-no" id="coverIpad"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#info"/></svg><span>On iPad, no replacement if Apple revokes it</span></li>
+      <!-- 1 · Welcome -->
+      <section class="screen" data-screen="intro" data-bar="1" aria-labelledby="introTitle">
+        <div class="screen-main">
+          <div class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#seal"/></svg></div>
+          <h2 class="screen-title" id="introTitle" tabindex="-1">Your own certificate</h2>
+          <p class="screen-sub">Registered to your iPhone or iPad alone. {{STORE_PRICE}} for a year.</p>
+          <ul class="perks">
+            <li>
+              <span class="perk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg></span>
+              <span><b>Yours alone</b>Not shared with anyone, unlike the ones under Legacy.</span>
+            </li>
+            <li>
+              <span class="perk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg></span>
+              <span><b>Ready in seconds</b>Download it as soon as you've paid.</span>
+            </li>
+            <li>
+              <span class="perk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#shield"/></svg></span>
+              <span><b>A full year</b>Sign SideInstaller, or any other app, for your device.</span>
+            </li>
           </ul>
-          <label class="gate">
+        </div>
+        <div class="dock">
+          <div class="dock-note" id="closed" role="status" hidden>
+            <b id="closedTitle"></b>
+            <span id="closedText"></span>
+          </div>
+          <button type="button" class="cta" id="startBtn">Get started</button>
+          <a class="dock-link" href="#questions">Questions?</a>
+        </div>
+      </section>
+
+      <!-- 2 · The device -->
+      <section class="screen" data-screen="device" data-bar="2" aria-labelledby="deviceTitle" hidden>
+        <div class="screen-main">
+          <div class="tile" id="deviceTile">
+            <svg class="icon" aria-hidden="true"><use id="deviceGlyph" href="assets/icons.svg#phone"/></svg>
+            <span class="tile-badge" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#check"/></svg></span>
+          </div>
+          <h2 class="screen-title" id="deviceTitle" tabindex="-1">Find your device</h2>
+          <p class="screen-sub" id="deviceSub"></p>
+
+          <!-- On the iPhone or iPad itself: the profile reads the UDID. -->
+          <ol class="mini-steps" id="profileSteps">
+            <li>Tap <b>Get my UDID</b>, then <b>Allow</b>.</li>
+            <li>Open <b>Settings</b> › <b>Profile Downloaded</b> › <b>Install</b>. It says <b>Not Verified</b> because it isn't signed.</li>
+            <li>You're brought straight back here. Nothing stays installed.</li>
+          </ol>
+
+          <!-- Anywhere else, or by choice: paste it. -->
+          <form class="paste" id="pasteForm" novalidate hidden>
+            <label class="paste-field" id="udidField">
+              <span class="visually-hidden">UDID</span>
+              <input id="udidInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                     placeholder="00008130-001A2B3C4D5E6F70">
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg>
+            </label>
+            <div class="kinds" role="group" aria-label="Device">
+              <button type="button" class="kind" aria-pressed="false" data-kind="iphone">
+                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#phone"/></svg>iPhone
+              </button>
+              <button type="button" class="kind" aria-pressed="false" data-kind="ipad">
+                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#tablet"/></svg>iPad
+              </button>
+            </div>
+            <p class="hint">On a Mac, it's in Finder: connect the device, select it, and click the line under its name until the UDID shows.</p>
+          </form>
+
+          <!-- Found: what the certificate will be made for. -->
+          <div class="found" id="found" hidden>
+            <span class="found-label">UDID</span>
+            <code id="deviceUdid"></code>
+          </div>
+
+          <p class="form-error" id="udidError" role="alert" hidden></p>
+        </div>
+        <div class="dock">
+          <a class="cta" id="profileBtn" href="{{STORE_API}}/udid.mobileconfig">Get my UDID</a>
+          <button type="submit" class="cta" id="pasteBtn" form="pasteForm" aria-disabled="true" hidden>Continue</button>
+          <button type="button" class="cta" id="deviceNext" hidden>Continue</button>
+          <button type="button" class="dock-link" id="deviceAlt"></button>
+        </div>
+      </section>
+
+      <!-- 3 · Check and pay -->
+      <section class="screen is-dense" data-screen="pay" data-bar="3" aria-labelledby="payTitle" hidden>
+        <div class="screen-main">
+          <div class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg></div>
+          <h2 class="screen-title" id="payTitle" tabindex="-1">Check and pay</h2>
+          <p class="screen-sub">Paid once, by card, Apple Pay or Google Pay. Nothing renews.</p>
+          <p class="dock-note is-calm is-line" id="cancelNote" role="status" hidden>Payment cancelled. Nothing was charged.</p>
+          <dl class="summary">
+            <div><dt>Device</dt><dd id="sumDevice"></dd></div>
+            <div><dt>You get</dt><dd>Certificate and profile</dd></div>
+            <div><dt>Valid for</dt><dd>A year from issue</dd></div>
+            <div><dt id="sumCoverLabel">If Apple revokes it</dt><dd id="sumCover"></dd></div>
+            <div class="summary-total"><dt>Total</dt><dd>{{STORE_PRICE}}</dd></div>
+          </dl>
+        </div>
+        <div class="dock">
+          <label class="agree" id="agree">
             <input type="checkbox" id="accept">
             <span class="box" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#check"/></svg></span>
             <span>Issue it straight away. I understand I can't withdraw once it's issued, and I accept the <a href="terms.html#sale" target="_blank" rel="noopener">Terms of Sale</a>.</span>
           </label>
           <p class="form-error" id="buyError" role="alert" hidden></p>
-          <div><button type="button" class="btn btn-primary btn-lg" id="buyBtn">Pay {{STORE_PRICE}}</button></div>
+          <button type="button" class="cta" id="buyBtn" aria-disabled="true">
+            <span class="spinner" aria-hidden="true"></span><span class="cta-label">Pay {{STORE_PRICE}}</span>
+          </button>
+          <p class="dock-small"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg>Secure checkout by Stripe</p>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="flow-step" id="get">
-      <div class="flow-rail"><span class="node"><span>3</span></span></div>
-      <div>
-        <h2>Download it</h2>
-        <p>It's issued as soon as the payment goes through, usually within seconds. Then import it into your signing app.</p>
-      </div>
-    </section>
+      <!-- 4 · The order: issuing, then the download -->
+      <section class="screen" data-screen="order" data-bar="4" aria-labelledby="orderTitle" hidden>
+        <div class="screen-main">
+          <div class="tile" id="orderTile">
+            <svg class="icon glyph" aria-hidden="true"><use id="orderGlyph" href="assets/icons.svg#file"/></svg>
+            <span class="spinner" aria-hidden="true"></span>
+            <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+            <span class="burst" aria-hidden="true"></span>
+          </div>
+          <h2 class="screen-title" id="orderTitle" tabindex="-1">Looking up your order</h2>
+          <p class="screen-sub" id="orderMsg" role="status" aria-live="polite"></p>
 
+          <ol class="checks" id="orderSteps" hidden>
+            <li data-now="Confirming the payment" data-done="Payment received"><span class="check-node"><span class="spinner"></span><svg class="icon"><use href="assets/icons.svg#check"/></svg></span><span class="check-text"></span></li>
+            <li data-now="Issuing the certificate" data-done="Certificate issued" data-wait="Certificate"><span class="check-node"><span class="spinner"></span><svg class="icon"><use href="assets/icons.svg#check"/></svg></span><span class="check-text"></span></li>
+          </ol>
+
+          <div class="ready" id="orderReady" hidden>
+            <div class="secret">
+              <span class="secret-label">The .p12's password</span>
+              <code id="password"></code>
+              <button type="button" class="copy" id="copyPassword"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span>Copy</span></button>
+            </div>
+            <p class="valid" id="validity"></p>
+          </div>
+        </div>
+        <div class="dock">
+          <p class="form-error" id="downloadError" role="alert" hidden>The download didn't work. Try again in a minute.</p>
+          <a class="cta" id="zipLink" href="#" hidden><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>Download certificate</a>
+          <button type="button" class="cta" id="toSetup" hidden>Next: set it up</button>
+          <a class="dock-link" id="zipAgain" href="#" hidden>Download again</a>
+          <button type="button" class="cta" id="orderRetry" hidden>Check again</button>
+          <a class="cta" id="orderAgain" href="certificate.html" hidden>Start again</a>
+          <a class="cta is-quiet" id="orderHelp" href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener" hidden>
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#discord"/></svg>Ask on Discord
+          </a>
+          <p class="dock-small" id="keepNote" hidden>This page's address is how you download it again. Keep it to yourself.</p>
+        </div>
+      </section>
+
+      <!-- 5 · Setting it up, then done -->
+      <section class="screen is-dense" data-screen="setup" data-bar="4" aria-labelledby="setupTitle" hidden>
+        <div class="screen-main">
+          <div class="tile" id="setupTile">
+            <svg class="icon glyph" aria-hidden="true"><use href="assets/icons.svg#wrench"/></svg>
+            <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+            <span class="burst" aria-hidden="true"></span>
+          </div>
+          <h2 class="screen-title" id="setupTitle" tabindex="-1">Set it up</h2>
+          <p class="screen-sub" id="setupSub">Tick each step as you go.</p>
+          <ul class="todo" id="todo">
+            <li><button type="button" role="checkbox" aria-checked="false"><span class="todo-box"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg></span>
+              <span><b>Open the zip in Files</b>Tap it in Downloads. It unpacks into a folder.</span></button></li>
+            <li><button type="button" role="checkbox" aria-checked="false"><span class="todo-box"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg></span>
+              <span><b>Import it into your signing app</b>In Feather, ESign or KSign, add the <code>.p12</code> and <code>.mobileprovision</code> from the <b>Distribution</b> folder, with the password <code class="pw"></code>.</span></button></li>
+            <li><button type="button" role="checkbox" aria-checked="false"><span class="todo-box"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg></span>
+              <span><b>Sign and install</b>Sign SideInstaller, or any other app, and install it.</span></button></li>
+          </ul>
+          <div class="ready" id="allSet" hidden>
+            <button type="button" class="copy is-wide" id="copyLink"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span>Copy this page's link</span></button>
+          </div>
+        </div>
+        <div class="dock">
+          <button type="button" class="cta" id="doneBtn" aria-disabled="true">I'm all set</button>
+          <a class="dock-link" href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener" id="setupHelp">Stuck? Ask on Discord</a>
+        </div>
+      </section>
+
+    </div>
   </div>
 
-  <!-- An order: straight after paying, or from the link in Stripe's email. -->
-  <section class="order" id="order" hidden>
-    <div class="panel order-card">
-      <ol class="order-steps" id="orderSteps" hidden>
-        <li data-now="Confirming the payment" data-done="Payment received"><span class="node"><span>1</span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg></span><span>Payment</span></li>
-        <li data-now="Issuing the certificate" data-done="Certificate issued"><span class="node"><span>2</span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg></span><span>Certificate</span></li>
-      </ol>
-      <p class="order-msg" id="orderMsg" role="status" aria-live="polite">Looking up your order…</p>
-      <div class="order-actions" id="orderActions" hidden>
-        <button type="button" class="btn btn-secondary" id="orderRetry" hidden>Check again</button>
-        <a class="btn btn-secondary" id="orderAgain" href="certificate.html" hidden>Start again</a>
-        <a class="btn btn-secondary" id="orderHelp" href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener" hidden>Ask on Discord</a>
-      </div>
-      <div class="order-ready" id="orderReady" hidden>
-        <a class="btn btn-primary btn-lg" id="zipLink" href="#">
-          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>Download certificate
-        </a>
-        <p class="form-error" id="downloadError" role="alert" hidden>The download didn't work. Try again in a minute.</p>
-        <div>
-          <p class="small">The .p12's password</p>
-          <div class="cmd"><code id="password"></code><button type="button" class="btn btn-sm btn-secondary copy-btn"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span>Copy</span></button></div>
-        </div>
-        <p class="meta" id="validity"></p>
-      </div>
-    </div>
-
-    <div class="order-after" id="orderAfter" hidden>
-      <h2 class="title">Using it</h2>
-      <ol class="howto">
-        <li>Open the zip in <b>Files</b>. It unpacks into a folder.</li>
-        <li>In your signing app (Feather, ESign, KSign…), import the <b>.p12</b> and the <b>.mobileprovision</b> from its <b>Distribution</b> folder, with the password above.</li>
-        <li>Sign SideInstaller, or any other app, with it.</li>
-      </ol>
-      <p class="small">Keep this page's address to download the certificate again; the email from Stripe links here too. Don't share it: anyone with it can download your certificate.</p>
-    </div>
-  </section>
-
-  <section class="block" id="questions">
+  <section class="wrap wrap-narrow block" id="questions">
     <h2 class="headline">Questions</h2>
     <div class="faq prose">
       <details>

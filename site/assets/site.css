@@ -846,7 +846,7 @@ kbd{
 
 /* ---------- the private certificate: its promos, and certificate.html ----------
    Promos are the site's own card, a line and a button: no badges, no colour
-   of their own. The page is Install's steps again, then the order. */
+   of their own. The page itself is drawn like the app's setup, further down. */
 
 .promo{
   display:flex; align-items:center; gap:16px; max-width:40rem; padding:16px 16px 16px 20px;
@@ -865,63 +865,358 @@ kbd{
 }
 
 .btn:disabled{opacity:.6; cursor:progress}
-.form-error{max-width:40rem; font-size:15px; line-height:1.5; color:var(--negative)}
-.store-note{margin-top:40px}
-.store-note > p{margin-top:8px; color:var(--text-2)}
-.store .flow{margin-top:40px}
-.store .gate{margin-top:24px}
 
-.device{display:flex; align-items:center; gap:16px; max-width:40rem; padding:16px 20px}
-.device > .icon{font-size:24px; color:var(--accent)}
-.device-main{flex:1; min-width:0}
-.device-main b{display:block; font-weight:600}
-.device-main code{display:block; margin-top:2px; font:400 13px/1.5 var(--mono); color:var(--text-2); overflow-wrap:anywhere}
-/* On a phone, Change goes under the UDID, so the UDID keeps one line and
-   never breaks at its dash. */
-@media (max-width:519px){
-  .device{flex-wrap:wrap; row-gap:8px}
-  .device-main{flex-basis:calc(100% - 40px)}
-  .device .link{margin-left:40px}
+/* certificate.html: the purchase as the app's own setup. One screen at a
+   time in a column the width of a phone: the bar across the top, a tile,
+   the title and what's needed in the middle, the button at the bottom.
+   Moving on slides the next screen in from the right; Back, from the left. */
+
+.setup{
+  display:flex; flex-direction:column; width:100%; max-width:calc(480px + 2 * var(--gutter)); margin-inline:auto;
+  min-height:calc(100vh - var(--nav-h)); min-height:calc(100svh - var(--nav-h));
+  padding:20px max(var(--gutter),env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(var(--gutter),env(safe-area-inset-left));
 }
-/* Spaced like .flow-body, counting only what's shown. */
-.device-pick > :not([hidden]) ~ :not([hidden]){margin-top:16px}
-.device-pick .howto{margin-top:8px}
-
-.paste{max-width:40rem}
-.paste > summary{display:inline-flex; color:var(--accent); cursor:pointer; list-style:none}
-.paste > summary::-webkit-details-marker{display:none}
-.paste > summary:hover{text-decoration:underline; text-underline-offset:3px}
-.paste-form{display:flex; flex-direction:column; align-items:flex-start; gap:12px; margin-top:16px}
-.paste-form .field{width:100%}
-.paste-form .field input{padding-left:14px; font-family:var(--mono)}
-
-.included{max-width:40rem}
-.included li{display:flex; align-items:flex-start; gap:12px; padding:6px 0; font-size:16px; line-height:1.5; color:var(--text-2)}
-.included .icon{margin-top:4px; font-size:16px; stroke-width:2.2; color:var(--positive)}
-.included .is-no .icon{color:var(--warning)}
-
-/* The order, as the app draws a run: a ring per step, a dot while it's in
-   flight, a tick once it's done. */
-.order-card{max-width:40rem; margin-top:40px; padding:28px}
-.order-steps li{display:flex; align-items:center; gap:14px; padding:6px 0; font-size:17px; color:var(--muted); transition:color var(--mid) var(--ease)}
-.order-steps li.is-now,.order-steps li.is-done{color:var(--text)}
-.order-steps .node::after{
-  content:""; position:absolute; width:6px; height:6px; border-radius:50%; background:var(--accent);
-  opacity:0; transition:opacity var(--mid) var(--ease);
+@media (min-width:600px) and (min-height:700px){
+  .setup{min-height:min(calc(100svh - var(--nav-h)), 900px); padding-top:32px}
 }
-.order-steps .is-now .node{box-shadow:inset 0 0 0 1.5px var(--accent)}
-.order-steps .is-now .node span,.order-steps .is-done .node span{opacity:0}
-.order-steps .is-now .node::after{opacity:1}
-.order-steps .is-done .node{background:var(--control); box-shadow:inset 0 0 0 1px var(--hairline)}
-.order-steps .is-done .node .icon{opacity:1}
-.order-msg{margin-top:16px; font-size:16px; line-height:1.5; color:var(--text-2)}
-.order-steps[hidden] + .order-msg{margin-top:0}
-.order-actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:20px}
-.order-ready{margin-top:24px; padding-top:24px; border-top:1px solid var(--hairline)}
-.order-ready > * + *{margin-top:16px}
-.order-after{max-width:40rem; margin-top:48px}
-.order-after .howto{margin-top:16px}
-.order-after .small{margin-top:16px}
+.setup-top{position:relative}
+.bars{display:flex; gap:6px}
+.bars li{position:relative; flex:1; height:4px; border-radius:2px; background:rgba(185,211,249,.12); overflow:hidden}
+.bars li::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; background:var(--accent);
+  transform:scaleX(0); transform-origin:0 50%;
+  transition:transform .6s var(--ease), background-color .6s var(--ease);
+}
+.bars li.is-on::after{transform:none}
+.bars.is-complete li::after{background:var(--positive)}
+.bars.is-complete li:nth-child(2)::after{transition-delay:.06s}
+.bars.is-complete li:nth-child(3)::after{transition-delay:.12s}
+.bars.is-complete li:nth-child(4)::after{transition-delay:.18s}
+.setup-back{
+  position:absolute; left:-6px; top:20px; z-index:2;
+  display:inline-flex; align-items:center; gap:2px; height:36px; padding:0 12px 0 4px; border:0; border-radius:18px;
+  background:none; color:var(--accent); font:500 16px/1 var(--sans); cursor:pointer;
+  transition:opacity var(--mid) var(--ease), background-color var(--fast) var(--ease);
+}
+.setup-back::after{content:"Back"}
+.setup-back .icon{font-size:22px; stroke-width:2; transform:rotate(180deg)}
+.setup-back:hover{background:var(--control)}
+.setup-back.is-off{opacity:0; pointer-events:none}
+.setup-noscript{margin-top:64px; text-align:center; color:var(--text-2)}
+
+.screens{flex:1; display:grid}
+.screen{grid-area:1/1; display:flex; flex-direction:column; min-width:0}
+.screen-main{
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:64px 0 28px; text-align:center;
+}
+/* Pay and set up hold more, so their tile is smaller. */
+.screen.is-dense .screen-main{padding-bottom:20px}
+.screen.is-dense .tile{width:84px; height:84px; border-radius:20px}
+.screen.is-dense .tile > .icon{font-size:42px}
+.screen.is-dense .tile .tick{width:46px; height:46px}
+.screen.is-dense .screen-title{margin-top:22px}
+.screen.is-dense .summary,.screen.is-dense .todo{margin-top:22px}
+.screen-title{
+  margin-top:32px; font-size:clamp(32px,8.4vw,42px); line-height:1.08; font-weight:700; letter-spacing:-.028em;
+  text-wrap:balance;
+}
+.screen-title:focus{outline:none}
+.screen-sub{margin-top:12px; max-width:25rem; font-size:17px; line-height:1.45; color:var(--text-2); text-wrap:pretty}
+
+/* Sliding between screens. */
+@keyframes screen-in-r{from{opacity:0; transform:translateX(48px)}}
+@keyframes screen-in-l{from{opacity:0; transform:translateX(-48px)}}
+@keyframes screen-out-l{to{opacity:0; transform:translateX(-48px)}}
+@keyframes screen-out-r{to{opacity:0; transform:translateX(48px)}}
+@keyframes tile-in{from{opacity:0; transform:scale(.82)}}
+.screen.in-r{animation:screen-in-r .46s var(--ease) both}
+.screen.in-l{animation:screen-in-l .46s var(--ease) both}
+.screen.out-l{animation:screen-out-l .3s var(--ease) both; pointer-events:none}
+.screen.out-r{animation:screen-out-r .3s var(--ease) both; pointer-events:none}
+.screen.in-r .tile,.screen.in-l .tile{animation:tile-in .55s var(--ease) .05s both}
+/* The first screen settles in like a page head. */
+.setup.is-first .screen:not([hidden]) .screen-main > *{animation:rise var(--slow) var(--ease) both}
+.setup.is-first .screen:not([hidden]) .screen-main > :nth-child(2){animation-delay:.07s}
+.setup.is-first .screen:not([hidden]) .screen-main > :nth-child(3){animation-delay:.14s}
+.setup.is-first .screen:not([hidden]) .screen-main > :nth-child(n+4){animation-delay:.21s}
+.setup.is-first .screen:not([hidden]) .dock{animation:rise var(--slow) var(--ease) .28s both}
+
+/* The tile: the app icon's navy, with its dots. Green once it's done, amber
+   when something needs a word. */
+.tile{
+  position:relative; display:grid; place-items:center; width:112px; height:112px; flex:none; border-radius:27px;
+  color:#fff;
+  background:
+    radial-gradient(circle at 50% 50%, #0b2468 0 28%, rgba(11,36,104,0) 64%),
+    radial-gradient(circle, rgba(70,130,255,.55) 0 1.5px, transparent 2px) 0 0/9px 9px,
+    linear-gradient(155deg, #0e2f86, #071a4d);
+  box-shadow:0 0 0 1px rgba(185,211,249,.14), 0 24px 56px -16px rgba(38,105,237,.5);
+  transition:box-shadow .6s var(--ease);
+}
+.tile::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; opacity:0;
+  transition:opacity .6s var(--ease);
+}
+.tile > *{position:relative; z-index:1}
+.tile > .icon{font-size:56px; stroke-width:1.7}
+.tile.is-done{box-shadow:0 0 0 1px rgba(120,230,170,.25), 0 24px 56px -16px rgba(76,195,138,.55)}
+.tile.is-done::before{
+  opacity:1;
+  background:
+    radial-gradient(circle at 50% 50%, #157a4d 0 28%, rgba(21,122,77,0) 64%),
+    radial-gradient(circle, rgba(140,240,185,.5) 0 1.5px, transparent 2px) 0 0/9px 9px,
+    linear-gradient(155deg, #1f9a62, #0e5a37);
+}
+.tile.is-warn{box-shadow:0 0 0 1px rgba(229,161,64,.25), 0 24px 56px -16px rgba(229,161,64,.35)}
+.tile.is-warn::before{
+  opacity:1;
+  background:
+    radial-gradient(circle at 50% 50%, #6b4210 0 28%, rgba(107,66,16,0) 64%),
+    radial-gradient(circle, rgba(250,190,100,.45) 0 1.5px, transparent 2px) 0 0/9px 9px,
+    linear-gradient(155deg, #8a5615, #4d2f09);
+}
+.tile .spinner,.tile .tick{display:none}
+.tile.is-working > .glyph,.tile.is-done > .glyph{display:none}
+.tile.is-working > .spinner{display:block; width:46px; height:46px; border-width:4px}
+.tile .tick{width:60px; height:60px; fill:none; stroke:#fff; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round}
+.tile.is-done .tick{display:block; stroke-dasharray:21; stroke-dashoffset:21; animation:draw .55s var(--ease) .12s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* The device's tick, in the tile's corner. */
+.tile-badge{
+  position:absolute; right:-10px; bottom:-10px; display:grid; place-items:center; width:40px; height:40px; border-radius:50%;
+  background:var(--positive); box-shadow:0 0 0 4px var(--page); color:#fff; transform:scale(0);
+}
+.tile-badge .icon{font-size:20px; stroke-width:3}
+.tile.is-found .tile-badge{animation:pop .55s var(--ease) .1s both}
+@keyframes pop{0%{transform:scale(0)} 60%{transform:scale(1.18)} 100%{transform:scale(1)}}
+
+/* Its moment: a bounce, a ring and a scatter of dots. */
+.tile.is-celebrating{animation:bounce .7s var(--ease)}
+@keyframes bounce{0%{transform:scale(1)} 30%{transform:scale(.92)} 65%{transform:scale(1.07)} 100%{transform:scale(1)}}
+.tile::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  box-shadow:0 0 0 2px var(--positive); opacity:0;
+}
+.tile.is-celebrating::after{animation:ring 1s var(--ease) .1s}
+@keyframes ring{0%{opacity:.9; transform:scale(1)} 100%{opacity:0; transform:scale(1.7)}}
+.burst{position:absolute; left:50%; top:50%; width:0; height:0; z-index:0}
+.burst i{
+  position:absolute; left:0; top:0; width:var(--s); height:var(--s); margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius:50%; background:var(--c); opacity:0;
+  animation:fly .95s cubic-bezier(.15,.75,.3,1) forwards;
+}
+@keyframes fly{
+  0%{opacity:1; transform:rotate(var(--a)) translateX(46px) scale(1)}
+  100%{opacity:0; transform:rotate(var(--a)) translateX(var(--d)) scale(.3)}
+}
+
+.spinner{
+  display:block; width:20px; height:20px; flex:none; border-radius:50%;
+  border:2.5px solid rgba(255,255,255,.28); border-top-color:#fff;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Welcome: three things it gets you. */
+.perks{width:100%; max-width:23rem; margin-top:36px; text-align:left}
+.perks li{display:flex; align-items:center; gap:16px; padding:10px 0}
+.perk-icon{display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:13px; background:var(--control); box-shadow:inset 0 0 0 1px var(--hairline); color:var(--accent)}
+.perk-icon .icon{font-size:22px}
+.perks li > span:last-child{font-size:15px; line-height:1.4; color:var(--text-2)}
+.perks b{display:block; margin-bottom:1px; font-size:16px; font-weight:600; color:var(--text)}
+
+/* The device: the profile's three steps, or the field. */
+.mini-steps{counter-reset:mini; width:100%; max-width:23rem; margin-top:28px; text-align:left}
+.mini-steps li{position:relative; padding:9px 0 9px 40px; font-size:15px; line-height:1.45; color:var(--text-2)}
+.mini-steps li::before{
+  counter-increment:mini; content:counter(mini); position:absolute; left:0; top:8px;
+  display:grid; place-items:center; width:26px; height:26px; border-radius:50%;
+  box-shadow:inset 0 0 0 1.5px rgba(96,167,253,.45); color:var(--accent); font:500 13px/1 var(--mono);
+}
+.mini-steps b{color:var(--text); font-weight:600}
+
+.paste{width:100%; max-width:24rem; margin-top:28px; text-align:left}
+.paste-field{position:relative; display:block}
+.paste-field input{
+  width:100%; height:54px; padding:0 48px 0 16px; border:1px solid var(--hairline-strong); border-radius:15px;
+  background:var(--control); color:var(--text); font:400 15px/1 var(--mono); outline:none;
+  -webkit-appearance:none; appearance:none;
+  transition:border-color var(--fast) var(--ease), background-color var(--fast) var(--ease);
+}
+.paste-field input::placeholder{color:var(--muted)}
+.paste-field input:focus{border-color:var(--accent); background:var(--control-hover)}
+.paste-field .icon{
+  position:absolute; right:16px; top:50%; margin-top:-11px; font-size:22px; stroke-width:2.4; color:var(--positive);
+  opacity:0; transform:scale(.5); transition:opacity var(--fast) var(--ease), transform var(--mid) var(--ease);
+}
+.paste-field.is-valid input{border-color:rgba(76,195,138,.55)}
+.paste-field.is-valid .icon{opacity:1; transform:none}
+.paste-field.is-invalid input{border-color:rgba(229,72,77,.7)}
+.kinds{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px}
+.kind{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; height:76px;
+  border:1px solid var(--hairline-strong); border-radius:15px; background:var(--control);
+  color:var(--text-2); font:500 15px/1 var(--sans); cursor:pointer;
+  transition:border-color var(--fast) var(--ease), background-color var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.kind .icon{font-size:26px}
+.kind:hover{color:var(--text)}
+.kind:active{transform:scale(.97)}
+.kind[aria-pressed="true"]{border-color:var(--accent); background:rgba(96,167,253,.12); color:var(--text); box-shadow:inset 0 0 0 1px var(--accent)}
+.kind[aria-pressed="true"] .icon{color:var(--accent)}
+.hint{margin-top:14px; font-size:13px; line-height:1.45; color:var(--muted)}
+
+.found{
+  display:flex; flex-direction:column; gap:4px; width:100%; max-width:24rem; margin-top:28px; padding:14px 18px;
+  border-radius:15px; background:var(--control); box-shadow:inset 0 0 0 1px var(--hairline);
+}
+.found-label{font-size:13px; color:var(--muted)}
+.found code{font:400 15px/1.45 var(--mono); color:var(--text); overflow-wrap:anywhere}
+
+/* Check and pay: the order as an inset list, the total last. */
+.summary{
+  width:100%; max-width:26rem; margin-top:28px; text-align:left;
+  border-radius:18px; background:var(--card); box-shadow:inset 0 0 0 1px var(--hairline);
+}
+.summary > div{display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding:13px 18px; border-top:1px solid var(--hairline)}
+.summary > div:first-child{border-top:0}
+.summary dt{flex:none; font-size:15px; color:var(--text-2)}
+.summary dd{margin:0; font-size:15px; font-weight:500; text-align:right}
+.summary dd.is-warn{color:var(--warning)}
+.summary .summary-total{align-items:center; padding-block:14px}
+.summary .summary-total dt{font-size:17px; font-weight:600; color:var(--text)}
+.summary .summary-total dd{font-size:24px; font-weight:700; letter-spacing:-.01em}
+
+/* The order: its two steps while it's working, the password once it's ready. */
+.checks{width:100%; max-width:20rem; margin-top:28px; text-align:left}
+.checks li{display:flex; align-items:center; gap:14px; padding:9px 0; font-size:16px; color:var(--muted); transition:color var(--mid) var(--ease)}
+.checks li.is-now,.checks li.is-done{color:var(--text)}
+.check-node{
+  position:relative; display:grid; place-items:center; width:28px; height:28px; flex:none; border-radius:50%;
+  box-shadow:inset 0 0 0 1.5px var(--hairline-strong);
+  transition:background-color var(--mid) var(--ease), box-shadow var(--mid) var(--ease);
+}
+.check-node .spinner{display:none; width:16px; height:16px; border-width:2px; border-color:rgba(96,167,253,.25); border-top-color:var(--accent)}
+.check-node .icon{display:none; font-size:15px; stroke-width:2.8; color:#fff}
+.checks .is-now .check-node{box-shadow:none}
+.checks .is-now .spinner{display:block}
+.checks .is-done .check-node{background:var(--positive); box-shadow:none; animation:pop .45s var(--ease)}
+.checks .is-done .icon{display:block}
+
+.ready{width:100%; max-width:24rem; margin-top:28px}
+.secret{
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:12px; padding:12px 12px 12px 18px;
+  border-radius:15px; background:var(--control); box-shadow:inset 0 0 0 1px var(--hairline); text-align:left;
+}
+.secret-label{grid-column:1; font-size:13px; color:var(--muted)}
+.secret code{grid-column:1; font:500 17px/1.4 var(--mono); color:var(--text); overflow-wrap:anywhere; -webkit-user-select:all; user-select:all}
+.secret .copy{grid-column:2; grid-row:1 / span 2}
+.copy{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; height:38px; padding:0 16px; border:0; border-radius:19px;
+  background:rgba(185,211,249,.1); color:var(--text); font:500 14px/1 var(--sans); cursor:pointer;
+  transition:background-color var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.copy:hover{background:rgba(185,211,249,.16)}
+.copy:active{transform:scale(.96)}
+.copy .icon{font-size:16px}
+.copy.is-done{color:var(--positive)}
+.copy.is-wide{width:100%; height:50px; border-radius:15px; font-size:15px}
+.ready .valid{margin-top:14px; font-size:14px; color:var(--text-2)}
+
+/* Setting it up: three steps to tick, each its own row. */
+.todo{width:100%; max-width:26rem; margin-top:28px; text-align:left}
+.todo li + li{margin-top:10px}
+.todo button{
+  display:flex; align-items:flex-start; gap:14px; width:100%; padding:16px 18px; border:0; border-radius:16px;
+  background:var(--card); box-shadow:inset 0 0 0 1px var(--hairline);
+  color:var(--text-2); font:400 15px/1.45 var(--sans); text-align:left; cursor:pointer;
+  transition:background-color var(--mid) var(--ease), box-shadow var(--mid) var(--ease), transform var(--fast) var(--ease);
+}
+.todo button:active{transform:scale(.985)}
+.todo b{font-weight:600; color:var(--text)}
+.todo span > b:first-child{display:block; margin-bottom:2px; font-size:16px}
+.todo code{font:400 13.5px/1 var(--mono); color:var(--text)}
+.todo-box{
+  display:grid; place-items:center; width:26px; height:26px; flex:none; margin-top:1px; border-radius:50%;
+  box-shadow:inset 0 0 0 1.5px var(--hairline-strong); color:#fff;
+  transition:background-color var(--mid) var(--ease), box-shadow var(--mid) var(--ease);
+}
+.todo-box .icon{font-size:15px; stroke-width:2.8; opacity:0; transform:scale(.5); transition:opacity var(--fast) var(--ease), transform var(--mid) var(--ease)}
+.todo [aria-checked="true"]{background:rgba(76,195,138,.08); box-shadow:inset 0 0 0 1px rgba(76,195,138,.35)}
+.todo [aria-checked="true"] .todo-box{background:var(--positive); box-shadow:none; animation:pop .45s var(--ease)}
+.todo [aria-checked="true"] .todo-box .icon{opacity:1; transform:none}
+
+/* The bottom of every screen: the agreement, the button, a quiet link. */
+.dock{display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; max-width:26rem; margin-inline:auto; padding-top:8px}
+.cta{
+  display:flex; align-items:center; justify-content:center; gap:10px; width:100%; height:56px; padding:0 24px;
+  border:0; border-radius:16px; background:var(--blue); color:#fff;
+  font:600 17px/1 var(--sans); text-decoration:none; cursor:pointer;
+  box-shadow:0 12px 32px -12px rgba(38,105,237,.7);
+  transition:background-color var(--mid) var(--ease), color var(--mid) var(--ease), box-shadow var(--mid) var(--ease), transform var(--fast) var(--ease);
+}
+.cta:hover{background:var(--blue-hover)}
+.cta:active{transform:scale(.98)}
+.cta .icon{font-size:20px; stroke-width:2}
+.cta[aria-disabled="true"]{background:rgba(185,211,249,.08); color:var(--muted); box-shadow:none; cursor:default}
+.cta[aria-disabled="true"]:active{transform:none}
+.cta.is-quiet{background:var(--control); box-shadow:inset 0 0 0 1px var(--hairline); color:var(--text)}
+.cta.is-quiet:hover{background:var(--control-hover)}
+.cta > .spinner{display:none}
+.cta.is-busy{cursor:progress}
+.cta.is-busy > .spinner{display:block}
+.dock-link{
+  padding:4px 8px; border:0; background:none; color:var(--accent);
+  font:400 15px/1.4 var(--sans); text-decoration:none; cursor:pointer;
+}
+.dock-link:hover{text-decoration:underline; text-underline-offset:3px}
+.dock-small{display:inline-flex; align-items:center; gap:6px; font-size:13px; line-height:1.4; color:var(--muted); text-align:center}
+.dock-small .icon{font-size:13px}
+.dock-note{
+  width:100%; padding:14px 16px; border-radius:15px; text-align:left;
+  background:rgba(229,161,64,.1); box-shadow:inset 0 0 0 1px rgba(229,161,64,.25);
+  font-size:15px; line-height:1.45; color:var(--text-2);
+}
+.dock-note b{display:block; color:var(--text); font-weight:600}
+.dock-note.is-calm{max-width:26rem; margin-top:20px; background:var(--control); box-shadow:inset 0 0 0 1px var(--hairline)}
+.dock-note.is-line{width:auto; padding:8px 16px; border-radius:18px; font-size:14px; text-align:center}
+
+.agree{
+  position:relative; display:flex; align-items:flex-start; gap:12px; width:100%; padding:2px;
+  font-size:15px; line-height:1.45; color:var(--text-2); text-align:left; cursor:pointer;
+  -webkit-user-select:none; user-select:none;
+}
+.agree input{position:absolute; width:1px; height:1px; opacity:0; pointer-events:none}
+.agree .box{
+  display:grid; place-items:center; width:26px; height:26px; flex:none; border-radius:8px;
+  background:var(--control); box-shadow:inset 0 0 0 1.5px var(--hairline-strong); color:#fff;
+  transition:background-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+.agree .box .icon{font-size:16px; stroke-width:2.8; opacity:0; transform:scale(.5); transition:opacity var(--fast) var(--ease), transform var(--mid) var(--ease)}
+.agree input:checked ~ .box{background:var(--blue); box-shadow:none; animation:pop .4s var(--ease)}
+.agree input:checked ~ .box .icon{opacity:1; transform:none}
+.agree input:focus-visible ~ .box{outline:2px solid var(--accent); outline-offset:3px}
+.agree a{color:var(--accent); text-decoration:none}
+.agree a:hover{text-decoration:underline; text-underline-offset:3px}
+
+/* A gentle shake for what still needs doing. */
+@keyframes nudge{20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)}}
+.is-nudged{animation:nudge .42s var(--ease)}
+.agree.is-nudged .box{box-shadow:inset 0 0 0 2px var(--accent)}
+
+.form-error{width:100%; max-width:24rem; margin-top:16px; font-size:15px; line-height:1.45; color:var(--negative); text-align:center}
+.dock .form-error{margin-top:0}
+
+@media (max-height:740px){
+  .screen-main{padding-top:60px; padding-bottom:24px}
+  .tile{width:92px; height:92px; border-radius:22px}
+  .tile > .icon{font-size:46px}
+  .tile .tick{width:50px; height:50px}
+  .screen-title{margin-top:24px}
+  .perks{margin-top:24px}
+  .perks li{padding:7px 0}
+}
 
 /* ---------- a single card on an empty page (closed beta) ---------- */
 

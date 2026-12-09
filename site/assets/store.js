@@ -1,11 +1,15 @@
 /* sideinstaller.net: the private-certificate store (certificate.html).
 
+   The purchase is drawn like the app's own setup: one screen at a time, under
+   a bar that fills a segment per step. Welcome, the device, check and pay,
+   then the order (issuing, the download) and setting it up.
+
    It talks to the store's API, whose address is in the page's store-api meta
    tag: GET /status and POST /checkout to buy, GET /order/:id to follow an
    order, and plain links to the UDID profile and to the certificate's zip.
-   What the page shows depends on what follows the # in its address:
+   What the page opens on depends on what follows the # in its address:
 
-     #udid=…&model=…   back from the UDID profile
+     #udid=…&model=…   back from the UDID profile: the device screen
      #udid=failed      the profile's answer couldn't be read
      #cancelled        back from Stripe's checkout without paying
      #order=…          an order, after paying or from Stripe's email
@@ -13,7 +17,9 @@
 
    An order's id is all it takes to download its certificate, so it only ever
    travels after the #, which browsers don't send to servers. The UDID is
-   kept for this tab only, and taken out of the address once read. */
+   kept for this tab only, and taken out of the address once read. Moving
+   between screens adds history entries with the same address, so the
+   browser's Back button steps back through them too. */
 (function () {
   "use strict";
 
@@ -32,6 +38,11 @@
   var DEVICE_KEY = "si-store-device";
   // An order is followed every 3 seconds for 10 minutes, then on request.
   var POLL_MS = 3000, POLL_FOR_MS = 10 * 60 * 1000;
+  // A certificate issued this recently gets its moment even on a fresh load:
+  // the buyer has most likely just come back from paying.
+  var FRESH_MS = 15 * 60 * 1000;
+
+  var calm = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   function normaliseUdid(value) {
     var s = String(value || "").replace(/\s+/g, "");
@@ -56,8 +67,9 @@
     });
     return out;
   }
+  function here(hash) { return location.pathname + location.search + (hash === undefined ? location.hash : hash); }
   function setHash(hash) {
-    try { history.replaceState(null, "", location.pathname + location.search + hash); } catch (e) {}
+    try { history.replaceState(history.state, "", here(hash)); } catch (e) {}
   }
 
   /* Resolves to { ok, status, data } for any answer, and rejects only when
@@ -77,6 +89,115 @@
 
   function show(node, on) { node.hidden = !on; }
   function say(node, text) { node.textContent = text || ""; node.hidden = !text; }
+  function enable(btn, on) { btn.setAttribute("aria-disabled", on ? "false" : "true"); }
+  function enabled(btn) { return btn.getAttribute("aria-disabled") !== "true"; }
+  // Restarts a one-off animation class, such as a nudge.
+  function replay(node, cls) {
+    node.classList.remove(cls);
+    void node.offsetWidth;
+    node.classList.add(cls);
+  }
+
+  function copyText(text, btn) {
+    var label = $("span", btn), was = label.textContent;
+    function done() {
+      label.textContent = "Copied";
+      btn.classList.add("is-done");
+      clearTimeout(btn.copyTimer);
+      btn.copyTimer = setTimeout(function () { label.textContent = was; btn.classList.remove("is-done"); }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+  }
+
+  /* The tile's moment: it settles with a ring and a scatter of dots, in the
+     app's blues and the green of success. */
+  function celebrate(tile) {
+    if (calm) return;
+    replay(tile, "is-celebrating");
+    var burst = $(".burst", tile), colours = ["var(--accent)", "var(--positive)", "#fff", "var(--blue)"];
+    burst.textContent = "";
+    for (var i = 0; i < 16; i++) {
+      var dot = doc.createElement("i");
+      dot.style.setProperty("--a", (i * 22.5 + Math.random() * 14 - 7) + "deg");
+      dot.style.setProperty("--d", (88 + Math.random() * 40) + "px");
+      dot.style.setProperty("--s", (4 + Math.random() * 5) + "px");
+      dot.style.setProperty("--c", colours[i % colours.length]);
+      dot.style.animationDelay = Math.round(Math.random() * 90) + "ms";
+      burst.appendChild(dot);
+    }
+    setTimeout(function () { burst.textContent = ""; }, 1400);
+  }
+
+  /* ---------- screens ---------- */
+
+  var setup = $("#setup"), bars = $("#bars"), barItems = $$("li", bars), backBtn = $("#back");
+  var stepSay = $("#stepSay"), screens = {};
+  $$(".screen").forEach(function (s) { screens[s.getAttribute("data-screen")] = s; });
+  var ORDER = ["intro", "device", "pay", "order", "setup"];
+  var NAMES = { intro: "Welcome", device: "Your device", pay: "Check and pay", order: "Your certificate", setup: "Set it up" };
+  // Where the on-screen Back goes. The order has none: it's been paid for.
+  var BACK = { device: "intro", pay: "device", setup: "order" };
+  var current = null, depth = 0, guard = null;
+
+  function go(name, how) {
+    how = how || {};
+    var next = screens[name];
+    if (!next || name === current) return;
+    var prev = current && screens[current];
+    var forward = !prev || ORDER.indexOf(name) > ORDER.indexOf(current);
+    current = name;
+
+    try {
+      if (how.push) history.pushState({ screen: name, depth: ++depth }, "", here());
+      else if (!how.popped) history.replaceState({ screen: name, depth: depth }, "", here());
+    } catch (e) {}
+
+    var bar = +next.getAttribute("data-bar");
+    barItems.forEach(function (li, i) { li.classList.toggle("is-on", i < bar); });
+    backBtn.classList.toggle("is-off", !BACK[name]);
+    backBtn.tabIndex = BACK[name] ? 0 : -1;
+    stepSay.textContent = "Step " + bar + " of 4: " + NAMES[name];
+
+    if (prev) {
+      prev.classList.remove("in-l", "in-r");
+      if (calm) prev.hidden = true;
+      else {
+        prev.classList.add(forward ? "out-l" : "out-r");
+        (function (old) {
+          setTimeout(function () {
+            old.classList.remove("out-l", "out-r");
+            if (old !== screens[current]) old.hidden = true;
+          }, 320);
+        })(prev);
+      }
+    }
+    // The first screen shown: every other one goes, the welcome included.
+    if (!prev) Object.keys(screens).forEach(function (k) { screens[k].hidden = k !== name; });
+    next.classList.remove("out-l", "out-r", "in-l", "in-r");
+    next.hidden = false;
+    if (prev && !calm) next.classList.add(forward ? "in-r" : "in-l");
+
+    if (prev) {
+      // Keep the bar in view, then hand focus to the new screen's title.
+      var top = setup.getBoundingClientRect().top;
+      if (top < 0 || top > window.innerHeight / 3) setup.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+      var title = $(".screen-title", next);
+      try { title.focus({ preventScroll: true }); } catch (e) { title.focus(); }
+    }
+  }
+
+  function goBack() {
+    if (depth > 0) history.back();
+    else if (BACK[current]) go(BACK[current]);
+  }
+  backBtn.addEventListener("click", goBack);
+  window.addEventListener("popstate", function (e) {
+    var s = e.state && e.state.screen;
+    if (!s || !screens[s]) return;
+    depth = e.state.depth || 0;
+    if (guard) s = guard(s) || s;
+    go(s, { popped: true });
+  });
 
   var hash = readHash();
   if (hash.order !== undefined) followOrder(hash.order, hash.download === "failed");
@@ -93,20 +214,22 @@
   /* ---------- buying ---------- */
 
   function buying() {
-    var closed = $("#closed"), buy = $("#buy");
-    var profileWay = $("#profileWay"), elsewhere = $("#elsewhere"), udidError = $("#udidError");
-    var empty = $("#deviceEmpty"), paste = $("#paste"), pasteForm = $("#pasteForm");
-    var udidInput = $("#udidInput"), pasteError = $("#pasteError"), kinds = $$("[data-kind]");
-    var card = $("#deviceCard"), deviceName = $("#deviceName"), deviceUdid = $("#deviceUdid");
-    var coverIphone = $("#coverIphone"), coverIpad = $("#coverIpad");
-    var accept = $("#accept"), buyBtn = $("#buyBtn"), buyError = $("#buyError");
-    var payLabel = buyBtn.textContent;
-    var device = null, picked = null, busy = false;
+    var startBtn = $("#startBtn"), closed = $("#closed");
+    var tile = $("#deviceTile"), glyph = $("#deviceGlyph"), title = $("#deviceTitle"), sub = $("#deviceSub");
+    var profileSteps = $("#profileSteps"), profileBtn = $("#profileBtn"), udidError = $("#udidError");
+    var pasteForm = $("#pasteForm"), pasteBtn = $("#pasteBtn"), udidField = $("#udidField"), udidInput = $("#udidInput");
+    var kinds = $$("[data-kind]"), found = $("#found"), deviceUdid = $("#deviceUdid");
+    var deviceNext = $("#deviceNext"), deviceAlt = $("#deviceAlt");
+    var agree = $("#agree"), accept = $("#accept"), buyBtn = $("#buyBtn"), buyError = $("#buyError");
+    var payLabel = $(".cta-label", buyBtn), payText = payLabel.textContent;
+    var device = null, picked = null, busy = false, isOpen = true;
 
     // iPadOS says it's a Mac, so count touch points, as site.js does.
     var ua = navigator.userAgent;
     var onIpad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     var onApple = onIpad || /iPhone|iPod/.test(ua);
+    // Only the device itself can install the profile; anywhere else, paste.
+    var pasting = !onApple;
 
     var CLOSED = {
       closed: ["Not on sale right now", "Private certificates aren't being sold at the moment. Check back soon."],
@@ -125,37 +248,66 @@
       network: "The store couldn't be reached. Check your connection, then try again."
     };
 
+    // Nothing past the welcome while the store is closed, and no paying
+    // without a device, however Back and Forward land.
+    guard = function (s) {
+      if (!isOpen && s !== "intro") return "intro";
+      if (s === "pay" && !device) return "device";
+      if (s === "order" || s === "setup") return "intro";
+      return null;
+    };
+
     function showClosed(reason) {
       var text = CLOSED[reason] || CLOSED.unavailable;
+      isOpen = false;
       $("#closedTitle").textContent = text[0];
       $("#closedText").textContent = text[1];
       show(closed, true);
-      show(buy, false);
+      show(startBtn, false);
+      if (current !== "intro") go("intro");
     }
 
-    function pick(kind) {
-      picked = kind;
-      kinds.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-kind") === kind ? "true" : "false"); });
+    /* ----- the device ----- */
+
+    function deviceView() {
+      var has = !!device;
+      var kind = has ? device.kind : pasting ? picked : onIpad ? "ipad" : "iphone";
+      glyph.setAttribute("href", "assets/icons.svg#" + (kind === "ipad" ? "tablet" : "phone"));
+      tile.classList.toggle("is-found", has);
+
+      show(found, has);
+      show(profileSteps, !has && !pasting);
+      show(pasteForm, !has && pasting);
+      show(profileBtn, !has && !pasting);
+      show(pasteBtn, !has && pasting);
+      show(deviceNext, has);
+
+      if (has) {
+        title.textContent = kindName(device.kind) + (device.via === "paste" ? " added" : " found");
+        sub.textContent = "The certificate will be made for this " + kindName(device.kind) + ", and works on it alone.";
+        deviceUdid.textContent = device.udid;
+        deviceAlt.textContent = "Not this device? Change it";
+      } else if (!pasting) {
+        title.textContent = "Find your device";
+        sub.textContent = "A certificate is made for one device, by its UDID. A small profile reads it for you.";
+        deviceAlt.textContent = "Paste the UDID instead";
+      } else {
+        title.textContent = "Find your device";
+        sub.textContent = onApple
+          ? "Paste the UDID, and say which device it is."
+          : "Paste the UDID of the iPhone or iPad the certificate is for. Or open this page in Safari on it, to read it automatically.";
+        deviceAlt.textContent = "Use the profile instead";
+      }
+      show(deviceAlt, has || onApple);
+      checkPaste();
     }
 
     function setDevice(d) {
       device = d;
       try { sessionStorage.setItem(DEVICE_KEY, JSON.stringify(d)); } catch (e) {}
-      deviceName.textContent = kindName(d.kind);
-      deviceUdid.textContent = d.udid;
-      show(empty, false);
-      show(card, true);
-      show(coverIphone, d.kind === "iphone");
-      show(coverIpad, d.kind === "ipad");
-      say(buyError, "");
-    }
-    function clearDevice() {
-      device = null;
-      try { sessionStorage.removeItem(DEVICE_KEY); } catch (e) {}
-      show(card, false);
-      show(empty, true);
-      show(coverIphone, true);
-      show(coverIpad, true);
+      say(udidError, "");
+      deviceView();
+      payView();
     }
     function savedDevice() {
       try {
@@ -165,52 +317,89 @@
       return null;
     }
 
-    // Only the device itself can install the profile; anywhere else, paste.
-    if (!onApple) {
-      show(profileWay, false);
-      show(elsewhere, true);
-      paste.open = true;
+    function pick(kind) {
+      picked = kind;
+      kinds.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-kind") === kind ? "true" : "false"); });
+      if (pasting && !device) glyph.setAttribute("href", "assets/icons.svg#" + (kind === "ipad" ? "tablet" : "phone"));
+      checkPaste();
     }
-    pick(onIpad ? "ipad" : onApple ? "iphone" : null);
+    // The field ticks itself as soon as what's in it is a UDID.
+    function checkPaste() {
+      var ok = !!normaliseUdid(udidInput.value);
+      udidField.classList.toggle("is-valid", ok);
+      if (ok) udidField.classList.remove("is-invalid");
+      enable(pasteBtn, ok && !!picked);
+    }
 
+    pick(onIpad ? "ipad" : onApple ? "iphone" : null);
     kinds.forEach(function (b) {
-      b.addEventListener("click", function () { pick(b.getAttribute("data-kind")); say(pasteError, ""); });
+      b.addEventListener("click", function () { pick(b.getAttribute("data-kind")); say(udidError, ""); });
+    });
+    udidInput.addEventListener("input", function () { checkPaste(); say(udidError, ""); });
+    udidInput.addEventListener("blur", function () {
+      udidField.classList.toggle("is-invalid", !!udidInput.value.trim() && !normaliseUdid(udidInput.value));
     });
     pasteForm.addEventListener("submit", function (e) {
       e.preventDefault();
       var udid = normaliseUdid(udidInput.value);
       if (!udid) {
-        say(pasteError, "That isn't a UDID. It's 25 characters with a dash after the first 8 (00008130-…), or 40 on older devices.");
+        say(udidError, udidInput.value.trim()
+          ? "That isn't a UDID. It's 25 characters with a dash after the first 8 (00008130-…), or 40 on older devices."
+          : "Paste the UDID first.");
+        udidField.classList.toggle("is-invalid", !!udidInput.value.trim());
+        replay(udidField, "is-nudged");
         udidInput.focus();
       } else if (!picked) {
-        say(pasteError, "Choose iPhone or iPad.");
+        say(udidError, "Choose iPhone or iPad.");
+        replay($(".kinds"), "is-nudged");
       } else {
-        say(pasteError, "");
-        say(udidError, "");
-        setDevice({ udid: udid, kind: picked, model: null });
+        setDevice({ udid: udid, kind: picked, model: null, via: "paste" });
       }
-    });
-    $("#deviceChange").addEventListener("click", function () {
-      clearDevice();
-      udidInput.value = "";
-      (onApple ? $("#profileWay a") : udidInput).focus();
     });
 
-    accept.addEventListener("change", function () { if (accept.checked) say(buyError, ""); });
+    deviceAlt.addEventListener("click", function () {
+      say(udidError, "");
+      if (device) {
+        device = null;
+        try { sessionStorage.removeItem(DEVICE_KEY); } catch (e) {}
+        udidInput.value = "";
+        pasting = !onApple;
+      } else {
+        pasting = !pasting;
+      }
+      deviceView();
+      if (pasting) udidInput.focus();
+    });
+    startBtn.addEventListener("click", function () { go("device", { push: true }); });
+    deviceNext.addEventListener("click", function () { go("pay", { push: true }); });
+
+    /* ----- check and pay ----- */
+
+    function payView() {
+      if (!device) return;
+      var cover = $("#sumCover");
+      $("#sumDevice").textContent = kindName(device.kind) + " · …" + device.udid.slice(-6);
+      $("#sumCoverLabel").textContent = device.kind === "ipad" ? "If Apple revokes it" : "Revoked in 30 days";
+      cover.textContent = device.kind === "ipad" ? "No replacement" : "Replaced free";
+      cover.classList.toggle("is-warn", device.kind === "ipad");
+    }
+
+    accept.addEventListener("change", function () {
+      agree.classList.toggle("is-on", accept.checked);
+      enable(buyBtn, accept.checked);
+      if (accept.checked) say(buyError, "");
+    });
     buyBtn.addEventListener("click", function () {
       if (busy) return;
-      if (!device) {
-        say(buyError, "Get your device's UDID first, in step 1.");
-        return;
-      }
+      if (!device) return go("device");
       if (!accept.checked) {
         say(buyError, ERRORS.terms_needed);
-        accept.focus();
+        replay(agree, "is-nudged");
         return;
       }
       busy = true;
-      buyBtn.disabled = true;
-      buyBtn.textContent = "Opening the payment page…";
+      buyBtn.classList.add("is-busy");
+      payLabel.textContent = "Opening checkout…";
       say(buyError, "");
       api("POST", "/checkout", { udid: device.udid, kind: device.kind, model: device.model || undefined, accept: true })
         .then(function (r) {
@@ -229,37 +418,46 @@
     });
     function ready() {
       busy = false;
-      buyBtn.disabled = false;
-      buyBtn.textContent = payLabel;
+      buyBtn.classList.remove("is-busy");
+      payLabel.textContent = payText;
     }
     // Back from Stripe with the browser's Back button: the page comes back as
     // it was left, mid-way through opening the payment page.
     window.addEventListener("pageshow", function (e) { if (e.persisted) ready(); });
 
-    // Where the device comes from: the profile's answer, or earlier in this tab.
+    /* ----- where to start ----- */
+
+    var first = "intro";
     if (hash.udid === "failed") {
       say(udidError, "The profile's answer couldn't be read. Try again, or paste the UDID.");
-      paste.open = true;
+      first = "device";
     } else if (hash.udid !== undefined) {
       var udid = normaliseUdid(hash.udid), kind = kindOfModel(hash.model);
+      first = "device";
       if (!udid) {
         say(udidError, "The profile's answer couldn't be read. Try again, or paste the UDID.");
-        paste.open = true;
       } else if (kind === "other") {
         say(udidError, ERRORS.unsupported_device);
       } else if (kind) {
-        setDevice({ udid: udid, kind: kind, model: hash.model });
+        setDevice({ udid: udid, kind: kind, model: hash.model, via: "profile" });
       } else {
         // A UDID without a model: ask which kind of device it is.
+        pasting = true;
         udidInput.value = udid;
-        paste.open = true;
       }
     } else {
       var saved = savedDevice();
       if (saved) setDevice(saved);
+      // Back from Stripe without paying: straight back to paying.
+      if (hash.cancelled !== undefined && device) {
+        show($("#cancelNote"), true);
+        first = "pay";
+      }
     }
-    show($("#cancelNote"), hash.cancelled !== undefined);
+    deviceView();
     if (hash.udid !== undefined || hash.cancelled !== undefined) setHash("");
+    setup.classList.add("is-first");
+    go(first);
 
     api("GET", "/status").then(function (r) {
       if (!(r.ok && r.data.open)) showClosed(r.ok ? r.data.reason : "unavailable");
@@ -269,32 +467,37 @@
   /* ---------- an order ---------- */
 
   function followOrder(id, downloadFailed) {
-    var steps = $("#orderSteps"), msg = $("#orderMsg"), actions = $("#orderActions");
-    var retry = $("#orderRetry"), again = $("#orderAgain"), help = $("#orderHelp");
-    var readyBox = $("#orderReady"), after = $("#orderAfter");
+    var tile = $("#orderTile"), title = $("#orderTitle"), msg = $("#orderMsg"), steps = $("#orderSteps");
+    var readyBox = $("#orderReady"), zip = $("#zipLink"), zipAgain = $("#zipAgain"), toSetup = $("#toSetup");
+    var retry = $("#orderRetry"), again = $("#orderAgain"), help = $("#orderHelp"), keep = $("#keepNote");
     var WORKING = { unpaid: 1, paid: 1, issuing: 1 };
-    var last = null, started = 0, misses = 0, timer = 0;
+    var last = null, started = 0, misses = 0, timer = 0, watched = false, celebrated = false, downloaded = false;
 
-    show($("#storeLead"), false);
-    show($("#buy"), false);
-    show($("#order"), true);
+    guard = function (s) { return s === "order" || s === "setup" ? null : "order"; };
     doc.title = "Your certificate · SideInstaller";
-    $("#zipLink").href = API + "/order/" + encodeURIComponent(id) + "/zip";
+    zip.href = zipAgain.href = API + "/order/" + encodeURIComponent(id) + "/zip";
+    setup.classList.add("is-first");
+    go("order");
 
     function date(ms) {
       var d = new Date(ms);
       try { return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return d.toDateString(); }
     }
 
+    var TITLES = {
+      unpaid: "Confirming your payment", paid: "Issuing your certificate", issuing: "Issuing your certificate",
+      ready: "It's ready", refunded: "Refunded", failed: "We're on it", expired: "Checkout expired",
+      disputed: "Payment disputed", missing: "Order not found"
+    };
     function message(o) {
       var device = "the " + kindName(o.kind) + " whose UDID ends in " + o.udidEnd;
       switch (o.status) {
-        case "unpaid": return "Confirming your payment…";
+        case "unpaid": return "This only takes a few seconds.";
         case "paid":
         case "issuing":
           return o.slow
             ? "This is taking longer than usual. You can close this page: the link in Stripe's email brings you back. If the certificate can't be issued, you're refunded in full automatically."
-            : "For " + device + ". It usually takes a few seconds.";
+            : "For " + device + ". Usually a few seconds.";
         case "ready": return "Issued for " + device + ".";
         case "refunded":
           if (o.refundReason === "duplicate") return "This device already had a certificate from an earlier order, so this payment was refunded in full. The email Stripe sent for that order links to it.";
@@ -311,29 +514,43 @@
       show(retry, which.indexOf("retry") > -1);
       show(again, which.indexOf("again") > -1);
       show(help, which.indexOf("help") > -1);
-      show(actions, which.length > 0);
     }
 
     function draw(o) {
       last = o;
-      var s = o.status, done = s === "ready" ? 2 : s === "paid" || s === "issuing" ? 1 : 0;
-      var going = s === "ready" || !!WORKING[s];
-      $("#storeTitle").textContent = going ? "Your certificate" : "Your order";
-      show(steps, going);
+      var s = o.status, working = !!WORKING[s], isReady = s === "ready";
+      if (working) watched = true;
+
+      tile.classList.toggle("is-working", working);
+      tile.classList.toggle("is-done", isReady);
+      tile.classList.toggle("is-warn", !working && !isReady);
+      $("#orderGlyph").setAttribute("href", "assets/icons.svg#" + (s === "refunded" ? "again" : working ? "file" : "info"));
+      title.textContent = TITLES[s] || TITLES.missing;
+      say(msg, message(o));
+
       // Each step says what's happening, or what has happened.
+      show(steps, working);
+      var done = s === "unpaid" ? 0 : 1;
       $$("li", steps).forEach(function (li, i) {
-        var now = i === done && !!WORKING[s];
+        var now = i === done;
         li.classList.toggle("is-done", i < done);
         li.classList.toggle("is-now", now);
-        li.lastChild.textContent = li.getAttribute(now ? "data-now" : "data-done");
+        $(".check-text", li).textContent = li.getAttribute(i < done ? "data-done" : now ? "data-now" : "data-wait");
       });
-      say(msg, message(o));
-      buttons(s === "expired" || s === "missing" ? ["again"] : s === "failed" || s === "disputed" ? ["help"] : []);
-      show(readyBox, s === "ready");
-      show(after, s === "ready");
-      if (s === "ready") {
+
+      show(readyBox, isReady);
+      show(keep, isReady);
+      show(zip, isReady && !downloaded);
+      show(toSetup, isReady && downloaded);
+      show(zipAgain, isReady && downloaded);
+      buttons(s === "expired" || s === "missing" ? ["again"] : s === "failed" || s === "disputed" || s === "refunded" ? ["help"] : []);
+
+      if (isReady) {
         $("#password").textContent = o.password;
-        $("#validity").textContent = "Issued " + date(o.issuedAt) + " · Valid until " + date(o.validUntil);
+        $$(".pw").forEach(function (c) { c.textContent = o.password; });
+        $("#validity").textContent = "Valid until " + date(o.validUntil);
+        if (!celebrated && (watched || Date.now() - o.issuedAt < FRESH_MS)) celebrate(tile);
+        celebrated = true;
         if (downloadFailed) {
           show($("#downloadError"), true);
           downloadFailed = false;
@@ -378,7 +595,60 @@
       start();
     });
 
+    // Once the download has started, the next thing to do is set it up.
+    zip.addEventListener("click", function () {
+      say($("#downloadError"), "");
+      setTimeout(function () {
+        downloaded = true;
+        show(zip, false);
+        show(toSetup, true);
+        show(zipAgain, true);
+      }, 700);
+    });
+    toSetup.addEventListener("click", function () { go("setup", { push: true }); });
+    $("#copyPassword").addEventListener("click", function () { copyText($("#password").textContent, this); });
+
+    setUp();
     if (!ORDER_ID.test(id)) draw({ status: "missing" });
-    else start();
+    else {
+      title.textContent = "Looking up your order";
+      tile.classList.add("is-working");
+      start();
+    }
+  }
+
+  /* ---------- setting it up ---------- */
+
+  function setUp() {
+    var tile = $("#setupTile"), todo = $$("#todo button"), doneBtn = $("#doneBtn");
+    var allDone = false;
+
+    function count() { return todo.filter(function (b) { return b.getAttribute("aria-checked") === "true"; }).length; }
+    todo.forEach(function (b) {
+      b.addEventListener("click", function () {
+        b.setAttribute("aria-checked", b.getAttribute("aria-checked") === "true" ? "false" : "true");
+        enable(doneBtn, count() === todo.length);
+      });
+    });
+
+    doneBtn.addEventListener("click", function () {
+      if (allDone) { location.href = "index.html"; return; }
+      if (!enabled(doneBtn)) {
+        var next = todo.filter(function (b) { return b.getAttribute("aria-checked") !== "true"; })[0];
+        if (next) replay(next, "is-nudged");
+        return;
+      }
+      allDone = true;
+      tile.classList.add("is-done");
+      celebrate(tile);
+      bars.classList.add("is-complete");
+      $("#setupTitle").textContent = "You're all set";
+      $("#setupSub").textContent = "Enjoy your apps. For a year you can download the certificate again from this page, so keep its address, and keep it to yourself.";
+      show($("#todo"), false);
+      show($("#allSet"), true);
+      doneBtn.textContent = "Back to SideInstaller";
+      $("#setupHelp").textContent = "Questions? Ask on Discord";
+    });
+    $("#copyLink").addEventListener("click", function () { copyText(location.href, this); });
   }
 })();
