@@ -125,6 +125,24 @@ kbd{
 .btn-lg{height:52px; padding:0 28px; border-radius:26px; font-size:17px}
 .btn-sm{height:32px; padding:0 16px; border-radius:16px; font-size:14px}
 .btn-block{display:flex; width:100%}
+/* The private certificate's button on Overview: gold, with a slow sheen. */
+.btn-gold{
+  position:relative; overflow:hidden; isolation:isolate;
+  color:#2a1a02; font-weight:600; letter-spacing:.01em;
+  background:linear-gradient(135deg, #f7e3a1 0%, #e2b85a 28%, #c9962f 52%, #f3d27e 76%, #b9862a 100%);
+  border-color:rgba(255,236,180,.55);
+  box-shadow:inset 0 1px 0 rgba(255,250,225,.75), inset 0 -1px 0 rgba(120,80,10,.35),
+             0 10px 30px -10px rgba(214,168,72,.65), 0 0 0 1px rgba(120,80,10,.25);
+  text-shadow:0 1px 0 rgba(255,240,200,.45);
+}
+.btn-gold::after{
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
+  transform:translateX(-120%); animation:sheen 4.5s var(--ease) 1.2s infinite;
+}
+.btn-gold:hover{filter:brightness(1.06) saturate(1.05); box-shadow:inset 0 1px 0 rgba(255,250,225,.8), inset 0 -1px 0 rgba(120,80,10,.35), 0 14px 36px -10px rgba(214,168,72,.8), 0 0 0 1px rgba(120,80,10,.25)}
+.btn-gold .icon{stroke-width:1.9}
+@keyframes sheen{0%{transform:translateX(-120%)} 35%,100%{transform:translateX(120%)}}
 
 .link{
   display:inline-flex; align-items:center; gap:4px; padding:0; border:0; background:none;
@@ -233,7 +251,7 @@ kbd{
   display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:16px 24px;
   margin-top:32px;
 }
-.hero-actions-more{margin-top:16px}
+.hero-actions + .hero-actions{margin-top:16px}
 /* The app icon's dot field, once, behind the phone. */
 .hero-field{
   position:absolute; z-index:0; left:50%; bottom:-28%; width:min(1500px,250vw); aspect-ratio:1;

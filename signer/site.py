@@ -76,10 +76,15 @@ BETA_TAGLINE = ("A beta test build, not the public release. Install it from a ce
 STORE_OPEN = False
 STORE_API = "https://api.sideinstaller.net"
 STORE_PRICE = "€6"
-# The promos, in the order they appear: inside Legacy above the certificates,
-# beside Install's help panel, over Overview's last panel, then Help's answers
-# and the footer's link. {price} is STORE_PRICE.
+# The promos, in the order they appear: Overview's gold button beside Install,
+# inside Legacy above the certificates, beside Install's help panel,
+# over Overview's last panel, then Help's answers and the footer's link.
+# {price} is STORE_PRICE.
 STORE_PROMOS = {
+    "{{STORE_HERO}}": (
+        '\n        <a class="btn btn-lg btn-gold" href="certificate.html">\n'
+        '          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#seal"/></svg>Get your cert\n'
+        '        </a>'),
     "{{STORE_PROMO_LEGACY}}": (
         '<div class="promo">\n'
         '          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg>\n'
@@ -122,6 +127,12 @@ STORE_PROMOS = {
         'separately. You don\'t need one to install or use SideInstaller.</p>'),
     "{{STORE_FOOTER}}": '<li><a href="certificate.html">Private certificate</a></li>',
 }
+# Overview's GitHub button: beside Install, or with the store on (when the gold
+# button takes that place), beside Join the Discord.
+HERO_GITHUB = ('\n        <a class="btn btn-lg btn-secondary" href="https://github.com/FrizzleM/SideInstaller" '
+               'target="_blank" rel="noopener">\n'
+               '          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#github"/></svg>GitHub\n'
+               '        </a>')
 # The navigation's button, left off the pages it would only point back to.
 NAV_CTA = '<a class="btn btn-sm btn-primary" href="install.html">Install</a>'
 # Points at https://sideinstaller.net/install.html, so only that page shows it.
@@ -212,7 +223,9 @@ def store_tokens(store_open: bool, store_api: str) -> dict[str, str]:
     or its help panel alone."""
     price = _esc(STORE_PRICE)
     tokens = {"{{STORE_API}}": _esc(store_api.rstrip("/")), "{{STORE_PRICE}}": price,
-              "{{STORE_PAIR}}": "" if store_open else " single"}
+              "{{STORE_PAIR}}": "" if store_open else " single",
+              "{{HERO_GITHUB_BESIDE_INSTALL}}": "" if store_open else HERO_GITHUB,
+              "{{HERO_GITHUB_BESIDE_DISCORD}}": HERO_GITHUB if store_open else ""}
     for token, html_ in STORE_PROMOS.items():
         tokens[token] = html_.replace("{price}", price) if store_open else ""
     return tokens
