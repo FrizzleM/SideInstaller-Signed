@@ -45,7 +45,10 @@ def main(argv: list[str] | None = None) -> int:
     site_p.add_argument("--site-url", default=os.environ.get("SITE_URL") or "https://sideinstaller.net")
     site_p.add_argument("--from-dir", type=Path, help="build from a dry run's output instead of the releases")
     site_p.add_argument("--store-open", action="store_true", default=None,
-                        help="include the private-certificate store, whatever STORE_OPEN in signer/site.py says")
+                        help="include the private-certificate store and its promos, whatever STORE_OPEN "
+                             "and STORE_LISTED in signer/site.py say")
+    site_p.add_argument("--store-quiet", action="store_true",
+                        help="include the store unlisted: its page and terms, without the promos")
     site_p.add_argument("--store-api", help="the store's API, such as a local one to preview against "
                                             "(default: STORE_API in signer/site.py)")
 
@@ -66,7 +69,9 @@ def main(argv: list[str] | None = None) -> int:
                   site_url=args.site_url, signed_repo=cfg.signed_repo, main_repo=cfg.main_repo,
                   prefix=cfg.prefix, ipa_asset=cfg.ipa_asset, workdir=cfg.workdir / "site",
                   from_dir=args.from_dir.resolve() if args.from_dir else None,
-                  store_open=args.store_open, store_api=args.store_api)
+                  store_open=True if args.store_quiet else args.store_open,
+                  store_listed=False if args.store_quiet else (True if args.store_open else None),
+                  store_api=args.store_api)
     except (Fatal, HTTPFailure, CommandError) as exc:
         error(str(exc))
         return 1

@@ -74,7 +74,12 @@ BETA_TAGLINE = ("A beta test build, not the public release. Install it from a ce
 # the site. Once sales have started, leave it True: Stripe's emails link to
 # certificate.html. To stop selling for a while, switch the store's own
 # SALES_OPEN off instead, and the page says it isn't selling.
-STORE_OPEN = False
+STORE_OPEN = True
+# With the store open, False keeps it unlisted: certificate.html and the Terms
+# of Sale go up, but none of the promos below, and search engines are asked
+# to leave the page out. For the first real purchase, before the public sees
+# it. True puts the promos up.
+STORE_LISTED = False
 STORE_API = "https://api.sideinstaller.net"
 STORE_PRICE = "€6"
 # The promos, in the order they appear: Overview's gold button beside Install,
@@ -218,17 +223,19 @@ def install_tokens(state: dict, *, manifest_base: str, page_title: str, headline
     }
 
 
-def store_tokens(store_open: bool, store_api: str) -> dict[str, str]:
+def store_tokens(store_open: bool, store_api: str, listed: bool = True) -> dict[str, str]:
     """The store's promos and certificate.html's settings, or nothing of the
-    store while it's off. Install's last row is a pair with the store's panel,
-    or its help panel alone."""
+    store while it's off, and no promos while it's unlisted. Install's last row
+    is a pair with the store's panel, or its help panel alone."""
     price = _esc(STORE_PRICE)
+    promos = store_open and listed
     tokens = {"{{STORE_API}}": _esc(store_api.rstrip("/")), "{{STORE_PRICE}}": price,
-              "{{STORE_PAIR}}": "" if store_open else " single",
-              "{{HERO_GITHUB_BESIDE_INSTALL}}": "" if store_open else HERO_GITHUB,
-              "{{HERO_GITHUB_BESIDE_DISCORD}}": HERO_GITHUB if store_open else ""}
+              "{{STORE_ROBOTS}}": "" if promos else '<meta name="robots" content="noindex">\n',
+              "{{STORE_PAIR}}": "" if promos else " single",
+              "{{HERO_GITHUB_BESIDE_INSTALL}}": "" if promos else HERO_GITHUB,
+              "{{HERO_GITHUB_BESIDE_DISCORD}}": HERO_GITHUB if promos else ""}
     for token, html_ in STORE_PROMOS.items():
-        tokens[token] = html_.replace("{price}", price) if store_open else ""
+        tokens[token] = html_.replace("{price}", price) if promos else ""
     return tokens
 
 
@@ -343,11 +350,13 @@ def load_release(gh: GitHub, repo: str, release: dict, workdir: Path,
 def build(*, root: Path, out: Path, static_dir: Path, site_url: str, signed_repo: str,
           main_repo: str, prefix: str, ipa_asset: str, workdir: Path,
           from_dir: Path | None = None, store_open: bool | None = None,
-          store_api: str | None = None) -> None:
-    """`store_open` and `store_api` stand in for STORE_OPEN and STORE_API, to
-    preview the store against a local copy of its API."""
+          store_listed: bool | None = None, store_api: str | None = None) -> None:
+    """`store_open`, `store_listed` and `store_api` stand in for STORE_OPEN,
+    STORE_LISTED and STORE_API, to preview the store against a local copy of
+    its API."""
     preview = store_open is not None
     store_open = STORE_OPEN if store_open is None else store_open
+    store_listed = STORE_LISTED if store_listed is None else store_listed
     store_api = store_api or STORE_API
     site_url = "https://" + site_url.split("://", 1)[-1].rstrip("/")   # itms-services needs https
     host = site_url.split("://", 1)[-1]
@@ -380,7 +389,7 @@ def build(*, root: Path, out: Path, static_dir: Path, site_url: str, signed_repo
     # The version every page's footer shows is the stable release's.
     stable = next((state for channel, state, _ in pages if channel == "stable"), None)
     shared = {"{{APP_VERSION}}": _esc(((stable or {}).get("app") or {}).get("version") or "—"),
-              **store_tokens(store_open, store_api)}
+              **store_tokens(store_open, store_api, store_listed)}
 
     for channel, state, legacy_manifests in pages:
         folder = out / channel
@@ -420,7 +429,8 @@ def build(*, root: Path, out: Path, static_dir: Path, site_url: str, signed_repo
         template = (site / page).read_text(encoding="utf-8")
         (out / page).write_text(compose(template, parts, shared, current=page, versions=versions), encoding="utf-8")
     if store_open:
-        log(f"   certificate.html: the store, at {store_api}")
+        log(f"   certificate.html: the store, at {store_api}"
+            + ("" if store_listed else ", unlisted (no promos, noindex)"))
     if not any(channel == "beta" for channel, _, _ in pages):
         closed = site / "beta-closed.html"
         if closed.exists():
