@@ -82,10 +82,13 @@ STORE_OPEN = True
 STORE_LISTED = True
 STORE_API = "https://api.sideinstaller.net"
 STORE_PRICE = "€6"
+# What an affiliate earns from each certificate bought through their link
+# (certificate.html?ref=<code>); the store's AFFILIATE_CENTS says the same.
+STORE_CUT = "€1.20"
 # The promos, in the order they appear: Overview's gold button beside Install,
 # inside Legacy above the certificates, beside Install's help panel,
 # over Overview's last panel, then Help's answers and the footer's link.
-# {price} is STORE_PRICE.
+# {price} is STORE_PRICE, {cut} STORE_CUT.
 STORE_PROMOS = {
     "{{STORE_HERO}}": (
         '\n        <a class="btn btn-lg btn-gold" href="certificate.html">\n'
@@ -126,6 +129,15 @@ STORE_PROMOS = {
         'app such as Feather or ESign. Apple can still revoke any certificate: on iPhone, one revoked in '
         'its first 30 days is replaced free, and on iPad there\'s no replacement.</p>\n'
         '          <p><a href="certificate.html">Get a private certificate</a></p>\n'
+        '        </div>\n'
+        '      </details>\n'
+        '      <details>\n'
+        '        <summary>Is there an affiliate program?<svg class="icon" aria-hidden="true">'
+        '<use href="assets/icons.svg#chevron-down"/></svg></summary>\n'
+        '        <div>\n'
+        '          <p>Yes. Ask on the <a href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener">'
+        'Discord</a> for your own link to the <a href="certificate.html">private certificate</a> page. Every '
+        'certificate bought through it earns you {cut}, and buyers still pay {price}.</p>\n'
         '        </div>\n'
         '      </details>'),
     "{{STORE_FAQ_COST}}": (
@@ -227,15 +239,15 @@ def store_tokens(store_open: bool, store_api: str, listed: bool = True) -> dict[
     """The store's promos and certificate.html's settings, or nothing of the
     store while it's off, and no promos while it's unlisted. Install's last row
     is a pair with the store's panel, or its help panel alone."""
-    price = _esc(STORE_PRICE)
+    price, cut = _esc(STORE_PRICE), _esc(STORE_CUT)
     promos = store_open and listed
-    tokens = {"{{STORE_API}}": _esc(store_api.rstrip("/")), "{{STORE_PRICE}}": price,
+    tokens = {"{{STORE_API}}": _esc(store_api.rstrip("/")), "{{STORE_PRICE}}": price, "{{STORE_CUT}}": cut,
               "{{STORE_ROBOTS}}": "" if promos else '<meta name="robots" content="noindex">\n',
               "{{STORE_PAIR}}": "" if promos else " single",
               "{{HERO_GITHUB_BESIDE_INSTALL}}": "" if promos else HERO_GITHUB,
               "{{HERO_GITHUB_BESIDE_DISCORD}}": HERO_GITHUB if promos else ""}
     for token, html_ in STORE_PROMOS.items():
-        tokens[token] = html_.replace("{price}", price) if promos else ""
+        tokens[token] = html_.replace("{price}", price).replace("{cut}", cut) if promos else ""
     return tokens
 
 

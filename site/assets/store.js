@@ -15,6 +15,11 @@
      #order=…          an order, after paying or from Stripe's email
                        (&download=failed when its download didn't work)
 
+   An affiliate's link is this page with ?ref=<code>. The code stays in the
+   address, goes with the UDID profile (whose answer brings it back) and with
+   the checkout, and the store credits the affiliate if it's one of theirs.
+   It isn't stored anywhere on the device.
+
    An order's id is all it takes to download its certificate, so it only ever
    travels after the #, which browsers don't send to servers. The UDID is
    kept for this tab only, and taken out of the address once read. Moving
@@ -36,6 +41,8 @@
   var UDID_NEW = /^[0-9A-F]{8}-[0-9A-F]{16}$/, UDID_OLD = /^[0-9a-f]{40}$/;
   var MODEL = /^(iPhone|iPad|iPod|Watch|AppleTV|RealityDevice)\d{1,3},\d{1,3}$/;
   var DEVICE_KEY = "si-store-device";
+  // The same rule as the store's (src/affiliates.ts there).
+  var REF = /^[a-z0-9][a-z0-9-]{1,31}$/;
   // An order is followed every 3 seconds for 10 minutes, then on request.
   var POLL_MS = 3000, POLL_FOR_MS = 10 * 60 * 1000;
   // A certificate issued this recently gets its moment even on a fresh load:
@@ -67,6 +74,12 @@
     });
     return out;
   }
+  function affiliate() {
+    var m = /[?&]ref=([^&#]*)/.exec(location.search), code = "";
+    try { code = m ? decodeURIComponent(m[1]).replace(/^\s+|\s+$/g, "").toLowerCase() : ""; } catch (e) {}
+    return REF.test(code) ? code : null;
+  }
+  var ref = affiliate();
   function here(hash) { return location.pathname + location.search + (hash === undefined ? location.hash : hash); }
   function setHash(hash) {
     try { history.replaceState(history.state, "", here(hash)); } catch (e) {}
@@ -217,6 +230,7 @@
     var startBtn = $("#startBtn"), closed = $("#closed");
     var tile = $("#deviceTile"), glyph = $("#deviceGlyph"), title = $("#deviceTitle"), sub = $("#deviceSub");
     var profileSteps = $("#profileSteps"), profileBtn = $("#profileBtn"), udidError = $("#udidError");
+    if (ref) profileBtn.href = profileBtn.href.split("?")[0] + "?ref=" + ref;
     var pasteForm = $("#pasteForm"), pasteBtn = $("#pasteBtn"), udidField = $("#udidField"), udidInput = $("#udidInput");
     var kinds = $$("[data-kind]"), found = $("#found"), deviceUdid = $("#deviceUdid");
     var deviceNext = $("#deviceNext"), deviceAlt = $("#deviceAlt");
@@ -402,7 +416,8 @@
       buyBtn.classList.add("is-busy");
       payLabel.textContent = "Opening checkout…";
       say(buyError, "");
-      api("POST", "/checkout", { udid: device.udid, kind: device.kind, model: device.model || undefined, accept: true })
+      api("POST", "/checkout", { udid: device.udid, kind: device.kind, model: device.model || undefined,
+                                 ref: ref || undefined, accept: true })
         .then(function (r) {
           if (r.ok && r.data.url) {
             location.href = r.data.url;
