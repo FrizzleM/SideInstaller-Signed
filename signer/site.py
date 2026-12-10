@@ -4,6 +4,7 @@
   install.html  the latest stable release, one row per signed certificate
   beta.html     the newest prerelease, or site/beta-closed.html without one
   help.html     tutorials, questions, the community and donations
+  loopback.html  Loopback.conf for WireGuard, which replaced LocalDevVPN
   certificate.html  the private-certificate store, while STORE_OPEN
   assets/       the stylesheet, the script, the icons and the images
   stable/       install.html's OTA manifests, each pointing at an IPA on the release
@@ -34,7 +35,7 @@ from .util import Fatal, iso, log, parse_iso, pmap, utcnow, warn
 STATIC_FILES = ("favicon-32.png", "favicon-192.png", "app-icon.png",
                 "SideInstallerDNS.mobileconfig", "terms.html", "open.html")
 # Pages that say the same thing whatever the release holds.
-PLAIN_PAGES = ("index.html", "help.html")
+PLAIN_PAGES = ("index.html", "help.html", "loopback.html")
 PARTIALS = ("head", "nav", "footer")
 # The store's Terms of Sale and privacy notice, which go into terms.html only
 # while the store is on (see the file's own comment), and the mark on what's

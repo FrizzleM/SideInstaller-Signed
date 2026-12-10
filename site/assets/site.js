@@ -113,7 +113,7 @@
         seg.style.setProperty("--fill", i < n ? 1 : i === n ? 0.08 + 0.92 * t : 0);
       });
 
-      // 1. LocalDevVPN: the tunnel comes up.
+      // 1. Loopback: the tunnel comes up.
       var up = n > 0 || t > 0.4;
       ui.state.classList.toggle("is-off", !up);
       text(ui.stateText, up ? "Tunnel connected" : "Tunnel off");
@@ -299,7 +299,7 @@
 
   /* Legacy stays folded unless a link points into it: #legacy, or #setup and
      #installation, where the certificates were steps 1 and 2. The same goes
-     for siboot's steps while they're folded (#siboot, #apps, #pair). A target
+     for siboot's steps while they're folded (#siboot, #apps, #loopback, #pair). A target
      inside a closed <details> has no box to scroll to, so it's scrolled to
      once open. */
   var folds = doc.querySelectorAll("details.legacy");

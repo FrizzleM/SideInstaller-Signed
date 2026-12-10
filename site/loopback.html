@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Loopback for WireGuard</title>
+<meta name="description" content="Loopback.conf: the WireGuard tunnel SideInstaller and siboot reach the iPhone through, now that LocalDevVPN is gone from the App Store.">
+{{HEAD}}
+</head>
+<body>
+{{NAV}}
+
+<main class="wrap wrap-narrow">
+
+  <header class="page-head">
+    <h1 class="display rise">Loopback</h1>
+    <p class="lead rise" style="--i:1">SideInstaller and siboot reach your iPhone through a VPN that hands its connections back to it. LocalDevVPN did that, and it's gone from the App Store. Use WireGuard with Loopback.conf instead.</p>
+    <div class="page-actions rise" style="--i:2">
+      <a class="btn btn-primary" href="assets/Loopback.conf" download="Loopback.conf">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>Download Loopback.conf
+      </a>
+      <a class="btn btn-secondary" href="https://apps.apple.com/app/id1441195209" target="_blank" rel="noopener">WireGuard<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
+    </div>
+  </header>
+
+  <section class="block" id="steps">
+    <h2 class="headline">Set it up</h2>
+    <ol class="howto">
+      <li>Get <a href="https://apps.apple.com/app/id1441195209" target="_blank" rel="noopener">WireGuard</a> from the App Store. It's free.</li>
+      <li>Tap <b>Download Loopback.conf</b> above. Safari saves it in <b>Files › Downloads</b>.</li>
+      <li>In WireGuard, tap <b>+</b>, then <b>Create from file or archive</b>, and pick <b>Loopback.conf</b>. Allow the VPN configuration when iOS asks.</li>
+      <li>Turn on <b>Loopback</b> in WireGuard, then open SideInstaller or siboot.</li>
+    </ol>
+  </section>
+
+  <section class="block" id="notes">
+    <h2 class="headline">Good to know</h2>
+    <ol class="howto">
+      <li><b>It works only while SideInstaller or siboot is open.</b> WireGuard can't hand packets back by itself, so the app answers it at 127.0.0.1:51820, the way SideStore's em_proxy does.</li>
+      <li><b>SideStore can use the same tunnel.</b> Loopback.conf is SideStore.conf with another name. In SideStore's settings, turn on <b>EMProxy (WireGuard) Server</b>.</li>
+      <li><b>Join Wi-Fi.</b> WireGuard stops in Airplane Mode, so Mobile Data Mode can't use it.</li>
+      <li><b>Still have LocalDevVPN?</b> It keeps working where it's installed. Connect it instead of Loopback.</li>
+      <li><b>One app at a time answers WireGuard.</b> If SideInstaller says another app answers it, swipe SideStore or siboot away in the App Switcher.</li>
+    </ol>
+  </section>
+
+  <div class="block pair">
+    <div class="panel">
+      <h2 class="title">Next: install SideInstaller</h2>
+      <p>With Loopback on, run siboot in a-Shell mini.</p>
+      <a class="btn btn-secondary" href="install.html">Install guide</a>
+    </div>
+    <div class="panel">
+      <h2 class="title">Stuck?</h2>
+      <p>Answers to the common questions, and where to ask the rest.</p>
+      <a class="btn btn-secondary" href="help.html">Open Help</a>
+    </div>
+  </div>
+
+</main>
+
+{{FOOTER}}
+</body>
+</html>
