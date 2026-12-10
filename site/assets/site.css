@@ -1253,3 +1253,25 @@ kbd{
 @media (prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
 }
+
+/* ---------- an affiliate's own page (affiliate.html) ----------
+   Four figures, the link they share, then their sales and payments. */
+.aff-state{margin-top:32px; max-width:36rem; font-size:17px; line-height:1.47; color:var(--text-2)}
+.aff-section .title{margin-bottom:16px}
+.aff-section > .small{margin-top:12px; max-width:36rem}
+.aff-stats{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px}
+.aff-stat{display:flex; flex-direction:column; gap:8px; padding:18px 20px}
+.aff-stat span{font-size:13px; color:var(--muted)}
+.aff-stat b{font-size:28px; line-height:1.1; font-weight:600; letter-spacing:-.01em; color:var(--text); font-variant-numeric:tabular-nums}
+.aff-stat.is-owed b{color:var(--positive)}
+.aff-link{max-width:36rem}
+.aff-link code{font-size:15px}
+.aff-paused{color:var(--text)}
+.aff-list{list-style:none; margin:0; padding:0; max-width:36rem; border-top:1px solid var(--hairline)}
+.aff-list li{display:flex; justify-content:space-between; gap:16px; padding:13px 0; border-bottom:1px solid var(--hairline); font-size:15px; font-variant-numeric:tabular-nums}
+.aff-list .note{color:var(--muted)}
+.aff-foot{max-width:36rem; margin-bottom:clamp(56px,8vw,96px)}
+@media (max-width:719px){
+  .aff-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .aff-stat b{font-size:24px}
+}

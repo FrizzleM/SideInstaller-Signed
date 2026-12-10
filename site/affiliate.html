@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Your affiliate page · SideInstaller</title>
+<meta name="description" content="An affiliate's sales and balance.">
+<meta name="robots" content="noindex">
+<!-- The store's API, which assets/affiliate.js asks for the sales. -->
+<meta name="store-api" content="{{STORE_API}}">
+{{HEAD}}
+<script src="assets/affiliate.js" defer></script>
+</head>
+<body>
+{{NAV}}
+
+<!-- An affiliate's own page. Its address ends in #key=…, which only they
+     have: `npm run affiliates -- page <code>` in the store makes it. -->
+<main class="wrap" id="affiliate">
+
+  <header class="page-head">
+    <h1 class="display rise" id="affTitle">Your affiliate page</h1>
+    <p class="lead rise" style="--i:1" id="affLead">Your sales through your link, and what you're owed.</p>
+  </header>
+
+  <p class="aff-state" id="affState" role="status">Loading your sales…</p>
+  <noscript><p class="aff-state">This page needs JavaScript to show your sales.</p></noscript>
+
+  <div id="affBody" hidden>
+    <section class="block aff-section" aria-label="Your balance">
+      <div class="aff-stats">
+        <div class="panel aff-stat is-owed"><span>Owed to you</span><b id="statOwed"></b></div>
+        <div class="panel aff-stat"><span>Sold</span><b id="statSold"></b></div>
+        <div class="panel aff-stat"><span>Earned</span><b id="statEarned"></b></div>
+        <div class="panel aff-stat"><span>Paid to you</span><b id="statPaid"></b></div>
+      </div>
+      <p class="small" id="affWaiting" hidden></p>
+    </section>
+
+    <section class="block aff-section" aria-labelledby="linkTitle">
+      <h2 class="title" id="linkTitle">Your link</h2>
+      <div class="secret aff-link">
+        <span class="secret-label">Share this</span>
+        <code id="affLink"></code>
+        <button type="button" class="copy" id="copyLink"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span>Copy</span></button>
+      </div>
+      <p class="small" id="affRule"></p>
+      <p class="small aff-paused" id="affPaused" hidden>Your link is paused: it still sells, but new sales through it don't earn you anything. Ask on Discord if that's a surprise.</p>
+    </section>
+
+    <section class="block aff-section" aria-labelledby="salesTitle">
+      <h2 class="title" id="salesTitle">Sales</h2>
+      <ol class="aff-list" id="salesList"></ol>
+      <p class="small" id="noSales" hidden>No sales yet. They show up here as soon as someone pays through your link.</p>
+      <p class="small" id="moreSales" hidden></p>
+    </section>
+
+    <section class="block aff-section" aria-labelledby="payoutsTitle">
+      <h2 class="title" id="payoutsTitle">Payments to you</h2>
+      <ol class="aff-list" id="payoutsList"></ol>
+      <p class="small" id="noPayouts" hidden>Nothing paid yet.</p>
+    </section>
+
+    <p class="small block aff-foot">Questions about a sale or a payment? Ask on the <a href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener">Discord</a>. Keep this page's address to yourself: anyone who has it can see your sales.</p>
+  </div>
+
+</main>
+
+{{FOOTER}}
+</body>
+</html>

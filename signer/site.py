@@ -46,7 +46,7 @@ STORE_TERMS_TODO = 'class="todo"'
 # for ten minutes, so a page deployed after them could meet the copies from
 # before and draw with the old styles and icons. Each link carries a hash of
 # the file's contents, so a changed file is a new address.
-VERSIONED = ("site.css", "site.js", "icons.svg", "store.js")
+VERSIONED = ("site.css", "site.js", "icons.svg", "store.js", "affiliate.js")
 VERSIONED_LINK = re.compile(r'assets/(' + "|".join(re.escape(n) for n in VERSIONED) + r')(?=["#])')
 HEADLINE = "SideInstaller install guide"
 # install.html has no line under its headline; the paused and beta pages do.
@@ -437,7 +437,9 @@ def build(*, root: Path, out: Path, static_dir: Path, site_url: str, signed_repo
                                         cta=False, versions=versions), encoding="utf-8")
         log(f"   {page}: {state['tag']}, {len(st.signed(state))} row(s)")
 
-    for page in PLAIN_PAGES + (("certificate.html",) if store_open else ()):
+    # affiliate.html: an affiliate's own page, opened from the link the store's
+    # `npm run affiliates -- page <code>` makes. Never indexed, linked from nowhere.
+    for page in PLAIN_PAGES + (("certificate.html", "affiliate.html") if store_open else ()):
         template = (site / page).read_text(encoding="utf-8")
         (out / page).write_text(compose(template, parts, shared, current=page, versions=versions), encoding="utf-8")
     if store_open:
