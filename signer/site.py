@@ -77,9 +77,9 @@ BETA_TAGLINE = ("A beta test build, not the public release. Install it from a ce
 STORE_OPEN = True
 # With the store open, False keeps it unlisted: certificate.html and the Terms
 # of Sale go up, but none of the promos below, and search engines are asked
-# to leave the page out. For the first real purchase, before the public sees
-# it. True puts the promos up.
-STORE_LISTED = False
+# to leave the page out. True puts the promos up: public since 10 December
+# 2026, after a real purchase went through.
+STORE_LISTED = True
 STORE_API = "https://api.sideinstaller.net"
 STORE_PRICE = "€6"
 # The promos, in the order they appear: Overview's gold button beside Install,
