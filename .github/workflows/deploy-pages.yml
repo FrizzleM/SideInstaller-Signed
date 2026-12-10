@@ -34,14 +34,14 @@ permissions:
   pages: write      # publish the site
   id-token: write   # required by actions/deploy-pages
 
+# Two jobs, as in GitHub's own template: deploy-pages run straight after the
+# upload, in the same job, kept finding no artifact (10 December 2026), as
+# GitHub lists a new one only after a moment. The second job starts later.
 jobs:
-  deploy:
-    name: Build and deploy
+  build:
+    name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -81,6 +81,15 @@ jobs:
         with:
           path: _site
 
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
