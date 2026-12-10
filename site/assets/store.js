@@ -234,6 +234,7 @@
     var CLOSED = {
       closed: ["Not on sale right now", "Private certificates aren't being sold at the moment. Check back soon."],
       sold_out: ["Sold out for now", "More are on the way. Check back soon."],
+      busy: ["Back in a few minutes", "The last ones are in people's checkouts right now. Any that aren't paid come back within 20 minutes."],
       unavailable: ["Can't take orders right now", "Something isn't working on our side. Try again in a few minutes."],
       unreachable: ["The store can't be reached", "Check your connection, or try again in a few minutes."]
     };
