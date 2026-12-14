@@ -394,7 +394,7 @@
     // Loaded once the store has given its key and there's a device to pay for,
     // so it never runs for people only looking. Invisible unless Cloudflare
     // wants a click, which it then shows above the button.
-    var bot = { key: null, started: false, id: null, token: "", failed: false, waiting: [] };
+    var bot = { key: null, enforced: true, started: false, id: null, token: "", failed: false, waiting: [] };
     function botMaybe() {
       if (bot.started || !bot.key || !device) return;
       bot.started = true;
@@ -420,7 +420,8 @@
       w.forEach(function (f) { f(t); });
     }
     // The token for one checkout: now if there's one, else once the check is
-    // done (or has given up: the store then says why).
+    // done (or has given up: the store then says why). While the store only
+    // watches the check, it isn't worth more than a moment's wait.
     function botToken() {
       if (!bot.key) return Promise.resolve(undefined);
       botMaybe();
@@ -430,7 +431,7 @@
         var done = false;
         function once(t) { if (!done) { done = true; resolve(t); } }
         bot.waiting.push(once);
-        setTimeout(function () { once(""); }, 60000);
+        setTimeout(function () { once(""); }, bot.enforced ? 60000 : 3000);
       });
     }
     // A token works once: get a fresh one for the next try.
@@ -537,6 +538,7 @@
     api("GET", "/status").then(function (r) {
       if (r.ok && r.data.turnstile) {
         bot.key = String(r.data.turnstile);
+        bot.enforced = r.data.turnstileEnforced !== false;
         botMaybe();
       }
       if (!(r.ok && r.data.open)) showClosed(r.ok ? r.data.reason : "unavailable");
