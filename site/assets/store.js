@@ -258,6 +258,7 @@
       unsupported_device: "Certificates are only sold for iPhone and iPad.",
       terms_needed: "Tick the box above first.",
       too_many: "Too many tries from your connection. Wait ten minutes, then try again.",
+      bot_check: "Your browser couldn't be checked. Reload the page and try again. If you use a content blocker, allow challenges.cloudflare.com.",
       already_ordered: "This device already has a certificate from the last 30 days. The email Stripe sent you links to it. Can't find it? Ask on the Discord.",
       payments_unavailable: "The payment page couldn't be opened. Try again in a minute.",
       network: "The store couldn't be reached. Check your connection, then try again."
@@ -388,10 +389,64 @@
     startBtn.addEventListener("click", function () { go("device", { push: true }); });
     deviceNext.addEventListener("click", function () { go("pay", { push: true }); });
 
+    /* ----- the bot check: Cloudflare Turnstile, when the store asks for it ----- */
+
+    // Loaded once the store has given its key and there's a device to pay for,
+    // so it never runs for people only looking. Invisible unless Cloudflare
+    // wants a click, which it then shows above the button.
+    var bot = { key: null, started: false, id: null, token: "", failed: false, waiting: [] };
+    function botMaybe() {
+      if (bot.started || !bot.key || !device) return;
+      bot.started = true;
+      window.onTurnstile = function () {
+        try {
+          bot.id = window.turnstile.render("#botCheck", {
+            sitekey: bot.key, action: "checkout", appearance: "interaction-only", theme: "auto",
+            callback: function (t) { bot.token = t; bot.failed = false; botFlush(t); },
+            "expired-callback": function () { bot.token = ""; },
+            "error-callback": function () { bot.failed = true; botFlush(""); }
+          });
+        } catch (e) { bot.failed = true; botFlush(""); }
+      };
+      var s = doc.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstile";
+      s.async = true;
+      s.onerror = function () { bot.failed = true; botFlush(""); };
+      doc.head.appendChild(s);
+    }
+    function botFlush(t) {
+      var w = bot.waiting;
+      bot.waiting = [];
+      w.forEach(function (f) { f(t); });
+    }
+    // The token for one checkout: now if there's one, else once the check is
+    // done (or has given up: the store then says why).
+    function botToken() {
+      if (!bot.key) return Promise.resolve(undefined);
+      botMaybe();
+      if (bot.token) return Promise.resolve(bot.token);
+      if (bot.failed) return Promise.resolve("");
+      return new Promise(function (resolve) {
+        var done = false;
+        function once(t) { if (!done) { done = true; resolve(t); } }
+        bot.waiting.push(once);
+        setTimeout(function () { once(""); }, 60000);
+      });
+    }
+    // A token works once: get a fresh one for the next try.
+    function botReset() {
+      bot.token = "";
+      bot.failed = false;
+      if (bot.id !== null && window.turnstile) {
+        try { window.turnstile.reset(bot.id); } catch (e) {}
+      }
+    }
+
     /* ----- check and pay ----- */
 
     function payView() {
       if (!device) return;
+      botMaybe();
       var cover = $("#sumCover");
       $("#sumDevice").textContent = kindName(device.kind) + " · …" + device.udid.slice(-6);
       $("#sumCoverLabel").textContent = device.kind === "ipad" ? "If Apple revokes it" : "Revoked in 30 days";
@@ -414,11 +469,14 @@
       }
       busy = true;
       buyBtn.classList.add("is-busy");
-      payLabel.textContent = "Opening checkout…";
+      payLabel.textContent = bot.key && !bot.token ? "Checking your browser…" : "Opening checkout…";
       say(buyError, "");
-      api("POST", "/checkout", { udid: device.udid, kind: device.kind, model: device.model || undefined,
-                                 ref: ref || undefined, accept: true })
-        .then(function (r) {
+      botToken().then(function (token) {
+        payLabel.textContent = "Opening checkout…";
+        return api("POST", "/checkout", { udid: device.udid, kind: device.kind, model: device.model || undefined,
+                                          ref: ref || undefined, accept: true, turnstile: token || undefined });
+      }).then(function (r) {
+          botReset();
           if (r.ok && r.data.url) {
             location.href = r.data.url;
             return;
@@ -428,6 +486,7 @@
           else say(buyError, ERRORS[code] || ERRORS.payments_unavailable);
           ready();
         }, function () {
+          botReset();
           say(buyError, ERRORS.network);
           ready();
         });
@@ -476,6 +535,10 @@
     go(first);
 
     api("GET", "/status").then(function (r) {
+      if (r.ok && r.data.turnstile) {
+        bot.key = String(r.data.turnstile);
+        botMaybe();
+      }
       if (!(r.ok && r.data.open)) showClosed(r.ok ? r.data.reason : "unavailable");
     }, function () { showClosed("unreachable"); });
   }

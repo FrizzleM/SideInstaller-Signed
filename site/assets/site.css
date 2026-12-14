@@ -1225,6 +1225,9 @@ kbd{
 
 .form-error{width:100%; max-width:24rem; margin-top:16px; font-size:15px; line-height:1.45; color:var(--negative); text-align:center}
 .dock .form-error{margin-top:0}
+/* Cloudflare Turnstile: empty, and so takes no room, unless it wants a click. */
+.bot-check{display:flex; justify-content:center; max-width:100%}
+.bot-check:empty{display:none}
 
 @media (max-height:740px){
   .screen-main{padding-top:60px; padding-bottom:24px}
