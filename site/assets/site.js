@@ -392,4 +392,64 @@
     var copy = e.target.closest && e.target.closest(".cmd .copy-btn");
     if (copy) copyCode(copy);
   });
+
+  /* ---------- private certificates: sold out until the restock ----------
+   Until RESTOCK, every link to certificate.html (the gold button and the
+   promos) opens a popup with a countdown instead of the store. From RESTOCK
+   on this does nothing and the links go to the store again. certificate.html
+   itself, which Stripe's emails link to, is left alone. */
+  var RESTOCK = new Date("2026-12-21T00:00:00+01:00"); // midnight in Italy
+  var soldOut;
+  function soldOutDialog() {
+    if (soldOut) return soldOut;
+    var d = doc.createElement("dialog");
+    d.className = "soldout";
+    d.setAttribute("aria-labelledby", "soldoutTitle");
+    d.innerHTML =
+      '<button type="button" class="soldout-close" aria-label="Close">' +
+        '<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#x"/></svg></button>' +
+      '<svg class="icon soldout-seal" aria-hidden="true"><use href="assets/icons.svg#seal"/></svg>' +
+      '<h2 id="soldoutTitle">Certificates are sold out</h2>' +
+      '<p>They\'re back in stock on 21 December, better than ever. ' +
+        'Buying one will be easier too, with an improved purchase experience.</p>' +
+      '<div class="soldout-clock" role="timer" aria-live="off">' +
+        '<div><b data-unit="d">0</b><span>days</span></div>' +
+        '<div><b data-unit="h">00</b><span>hours</span></div>' +
+        '<div><b data-unit="m">00</b><span>minutes</span></div>' +
+        '<div><b data-unit="s">00</b><span>seconds</span></div>' +
+      '</div>' +
+      '<button type="button" class="btn btn-primary btn-block soldout-ok" autofocus>OK</button>';
+    doc.body.appendChild(d);
+    function close() { if (d.close) d.close(); else d.removeAttribute("open"); }
+    $(".soldout-close", d).addEventListener("click", close);
+    $(".soldout-ok", d).addEventListener("click", close);
+    // A tap on the backdrop: the dialog box itself fills its own rect.
+    d.addEventListener("click", function (e) {
+      if (e.target !== d) return;
+      var r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
+    });
+    soldOut = d;
+    return d;
+  }
+  function tick() {
+    var d = soldOut;
+    if (!d || !d.open) return;
+    var left = Math.max(0, RESTOCK - Date.now()), s = Math.floor(left / 1000);
+    var units = { d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 };
+    $$("[data-unit]", d).forEach(function (el) {
+      var v = units[el.getAttribute("data-unit")];
+      el.textContent = el.getAttribute("data-unit") === "d" ? v : (v < 10 ? "0" : "") + v;
+    });
+  }
+  setInterval(tick, 1000);
+  doc.addEventListener("click", function (e) {
+    if (Date.now() >= RESTOCK) return;
+    var a = e.target.closest && e.target.closest('a[href^="certificate.html"]');
+    if (!a || /(^|\/)certificate\.html$/.test(location.pathname)) return;
+    e.preventDefault();
+    var d = soldOutDialog();
+    if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute("open", "");
+    tick();
+  });
 })();
