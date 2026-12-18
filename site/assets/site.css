@@ -1142,6 +1142,21 @@ kbd{
 .copy.is-wide{width:100%; height:50px; border-radius:15px; font-size:15px}
 .ready .valid{margin-top:14px; font-size:14px; color:var(--text-2)}
 
+/* The install buttons: the apps as an inset list, each with its button, and
+   until when they work. */
+.signed-apps{width:100%; max-width:24rem; margin-top:28px; text-align:left}
+.signed-title{margin:0 0 8px 4px; font-size:13px; color:var(--muted)}
+.signed-rows{border-radius:18px; background:var(--card); box-shadow:inset 0 0 0 1px var(--hairline)}
+.signed-row{display:flex; align-items:center; gap:14px; padding:12px 12px 12px 14px}
+.signed-row + .signed-row{border-top:1px solid var(--hairline)}
+.signed-row img{width:44px; height:44px; flex:none; border-radius:10px; box-shadow:0 0 0 1px var(--hairline)}
+.signed-row > span{flex:1; min-width:0; font-size:14px; line-height:1.35; color:var(--text-2)}
+.signed-row b{display:block; font-size:16px; font-weight:600; color:var(--text)}
+.signed-get{flex:none; color:var(--accent); font-weight:600; text-decoration:none}
+.signed-note{max-width:24rem; margin-top:12px; font-size:13px; line-height:1.45; color:var(--muted); text-wrap:pretty}
+.signed-apps .signed-note{margin-left:4px; margin-right:4px}
+.signed-note a{color:var(--accent); text-decoration:none}
+
 /* Setting it up: three steps to tick, each its own row. */
 .todo{width:100%; max-width:26rem; margin-top:28px; text-align:left}
 .todo li + li{margin-top:10px}

@@ -101,6 +101,8 @@
   }
 
   function show(node, on) { node.hidden = !on; }
+  /* The store has the signed apps switched off: the page's mentions of them go. */
+  function appsOff() { $$("[data-apps]").forEach(function (n) { n.hidden = true; }); }
   function say(node, text) { node.textContent = text || ""; node.hidden = !text; }
   function enable(btn, on) { btn.setAttribute("aria-disabled", on ? "false" : "true"); }
   function enabled(btn) { return btn.getAttribute("aria-disabled") !== "true"; }
@@ -541,6 +543,7 @@
         bot.enforced = r.data.turnstileEnforced !== false;
         botMaybe();
       }
+      if (r.ok && r.data.apps === false) appsOff();
       if (!(r.ok && r.data.open)) showClosed(r.ok ? r.data.reason : "unavailable");
     }, function () { showClosed("unreachable"); });
   }
@@ -553,6 +556,7 @@
     var retry = $("#orderRetry"), again = $("#orderAgain"), help = $("#orderHelp"), keep = $("#keepNote");
     var WORKING = { unpaid: 1, paid: 1, issuing: 1 };
     var last = null, started = 0, misses = 0, timer = 0, watched = false, celebrated = false, downloaded = false;
+    var appsTimer = 0;
 
     guard = function (s) { return s === "order" || s === "setup" ? null : "order"; };
     doc.title = "Your certificate · SideInstaller";
@@ -563,6 +567,32 @@
     function date(ms) {
       var d = new Date(ms);
       try { return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return d.toDateString(); }
+    }
+    function moment(ms) {
+      var d = new Date(ms);
+      try { return d.toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }); } catch (e) { return d.toString(); }
+    }
+
+    /* The install buttons, for 24 hours after issue (the store says until
+       when); after that, a line saying they've gone. */
+    function drawApps(o) {
+      var a = o.status === "ready" ? o.apps : null;
+      if (o.status === "ready" && a === null) appsOff();
+      var live = !!(a && a.list && a.until > Date.now());
+      clearTimeout(appsTimer);
+      show($("#orderApps"), live);
+      show($("#appsExpired"), !!a && !live);
+      if (!live) return;
+      $$(".signed-row", $("#orderApps")).forEach(function (row) {
+        var app = a.list.filter(function (x) { return x.id === row.getAttribute("data-app"); })[0];
+        show(row, !!app);
+        if (app) row.querySelector(".signed-get").href = app.install;
+      });
+      // Reopened by hand, they last until another time than 24 hours after issue.
+      var usual = o.issuedAt && Math.abs(a.until - o.issuedAt - 864e5) < 6e4;
+      $("#appsUntil").textContent = (usual ? "They work for 24 hours after the certificate was issued, until " : "They work until ") +
+        moment(a.until) + ". Open them on the " + kindName(o.kind) + " it's for.";
+      appsTimer = setTimeout(function () { drawApps(o); }, Math.min(a.until - Date.now() + 1000, 2147483647));
     }
 
     var TITLES = {
@@ -621,6 +651,7 @@
       });
 
       show(readyBox, isReady);
+      drawApps(o);
       show(keep, isReady);
       show(zip, isReady && !downloaded);
       show(toSetup, isReady && downloaded);

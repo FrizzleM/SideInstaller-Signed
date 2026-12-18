@@ -124,6 +124,7 @@
           <dl class="summary">
             <div><dt>Device</dt><dd id="sumDevice"></dd></div>
             <div><dt>You get</dt><dd>Certificate and profile</dd></div>
+            <div data-apps><dt>Plus</dt><dd>Feather and SideInstaller signed with it, to install within 24 hours</dd></div>
             <div><dt>Valid for</dt><dd>A year from issue</dd></div>
             <div><dt id="sumCoverLabel">If Apple revokes it</dt><dd id="sumCover"></dd></div>
             <div class="summary-total"><dt>Total</dt><dd>{{STORE_PRICE}}</dd></div>
@@ -169,6 +170,27 @@
             </div>
             <p class="valid" id="validity"></p>
           </div>
+
+          <!-- For 24 hours after issue: the apps, signed with it, ready to install
+               (itms-services links the store makes, assets/store.js fills in). -->
+          <div class="signed-apps" id="orderApps" hidden>
+            <p class="signed-title">Or install the apps, signed with it</p>
+            <ul class="signed-rows">
+              <li class="signed-row" data-app="feather">
+                <img src="assets/feather.png" width="44" height="44" alt="">
+                <span><b>Feather</b>Your certificate's already in it</span>
+                <a class="copy signed-get" href="#">Install</a>
+              </li>
+              <li class="signed-row" data-app="sideinstaller">
+                <img src="favicon-192.png" width="44" height="44" alt="">
+                <span><b>SideInstaller</b>Signed with your certificate</span>
+                <a class="copy signed-get" href="#">Install</a>
+              </li>
+            </ul>
+            <p class="signed-note" id="appsUntil"></p>
+            <p class="signed-note">Already have one of them from somewhere else? Delete it first, or iOS won't replace it. Feather is free software (GPL-3.0) by its own developers: <a href="https://github.com/claration/feather" target="_blank" rel="noopener">source</a>.</p>
+          </div>
+          <p class="signed-note" id="appsExpired" hidden>The install buttons for Feather and SideInstaller lasted 24 hours after the certificate was issued. Download it and import it into your signing app instead.</p>
         </div>
         <div class="dock">
           <p class="form-error" id="downloadError" role="alert" hidden>The download didn't work. Try again in a minute.</p>
@@ -198,7 +220,7 @@
             <li><button type="button" role="checkbox" aria-checked="false"><span class="todo-box"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg></span>
               <span><b>Open the zip in Files</b>Tap it in Downloads. It unpacks into a folder.</span></button></li>
             <li><button type="button" role="checkbox" aria-checked="false"><span class="todo-box"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg></span>
-              <span><b>Import it into your signing app</b>In Feather, ESign or KSign, add the <code>.p12</code> and <code>.mobileprovision</code> from the <b>Distribution</b> folder, with the password <code class="pw"></code>.</span></button></li>
+              <span><b>Import it into your signing app</b>In Feather, ESign or KSign, add the <code>.p12</code> and <code>.mobileprovision</code> from the <b>Distribution</b> folder, with the password <code class="pw"></code>. <span data-apps>Installed Feather from the order page? It's in there already.</span></span></button></li>
             <li><button type="button" role="checkbox" aria-checked="false"><span class="todo-box"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg></span>
               <span><b>Sign and install</b>Sign SideInstaller, or any other app, and install it.</span></button></li>
           </ul>
@@ -222,6 +244,12 @@
         <summary>What can I do with it?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
         <div>
           <p>Sign SideInstaller, or any other app, in a signing app such as Feather, ESign or KSign, and install it on the device the certificate is registered to.</p>
+        </div>
+      </details>
+      <details data-apps>
+        <summary>Can I get Feather and SideInstaller already signed?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
+        <div>
+          <p>Yes. For 24 hours after your certificate is issued, its order page has buttons that install Feather and SideInstaller signed with it. Feather comes with the certificate already imported, so you can sign other apps in it straight away. After 24 hours, download the certificate and import it into your signing app instead.</p>
         </div>
       </details>
       <details>
