@@ -452,7 +452,7 @@
       botMaybe();
       var cover = $("#sumCover");
       $("#sumDevice").textContent = kindName(device.kind) + " · …" + device.udid.slice(-6);
-      $("#sumCoverLabel").textContent = device.kind === "ipad" ? "If Apple revokes it" : "Revoked in 30 days";
+      $("#sumCoverLabel").textContent = device.kind === "ipad" ? "If Apple revokes it" : "Revoked in 60 days";
       cover.textContent = device.kind === "ipad" ? "No replacement" : "Replaced free";
       cover.classList.toggle("is-warn", device.kind === "ipad");
     }

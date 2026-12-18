@@ -127,7 +127,7 @@ STORE_PROMOS = {
         'under Legacy are shared by everyone who installs from them; a private one is yours alone.</p>\n'
         '          <p>It\'s {price} for a year. Sign SideInstaller or any other app with it, in a signing '
         'app such as Feather or ESign. Apple can still revoke any certificate: on iPhone, one revoked in '
-        'its first 30 days is replaced free, and on iPad there\'s no replacement.</p>\n'
+        'its first 60 days is replaced free, and on iPad there\'s no replacement.</p>\n'
         '          <p><a href="certificate.html">Get a private certificate</a></p>\n'
         '        </div>\n'
         '      </details>\n'
