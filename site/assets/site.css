@@ -163,6 +163,8 @@ kbd{
 }
 .dot.good{background:var(--positive)}
 .dot.warn{background:var(--warning)}
+.left-note{display:flex; align-items:center; justify-content:center; gap:8px; margin-top:14px; font-size:14px; font-weight:600; color:var(--warning)}
+.left-note[hidden]{display:none}
 .dot.bad{background:var(--negative)}
 
 /* ---------- notice ----------
