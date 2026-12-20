@@ -488,8 +488,9 @@
       setTier({ plan: plan.id, cover: (open[0] || list[0]).id });
     }
 
-    // A row says no price (the step's Total does), only when it's sold out.
-    function choiceRow(name, value, title, text, on, off) {
+    // A certificate's row says its price; a protection's doesn't (its step's
+    // Total does). Either says when it's sold out.
+    function choiceRow(name, value, title, text, price, on, off) {
       var row = doc.createElement("label"), input = doc.createElement("input");
       var words = doc.createElement("span"), b = doc.createElement("b"), cost = doc.createElement("span");
       row.className = "choice" + (on ? " is-on" : "") + (off ? " is-off" : "");
@@ -503,10 +504,10 @@
       words.appendChild(b);
       words.appendChild(doc.createTextNode(text));
       cost.className = "choice-price";
-      cost.textContent = "Sold out";
+      cost.textContent = off ? "Sold out" : price;
       row.appendChild(input);
       row.appendChild(words);
-      if (off) row.appendChild(cost);
+      if (off || price) row.appendChild(cost);
       return row;
     }
 
@@ -526,17 +527,20 @@
       var ipad = kindNow() === "ipad";
       plansBox.textContent = "";
       plans.forEach(function (p) {
-        plansBox.appendChild(choiceRow("plan", p.id, p.name, PLAN_SAYS[p.id] || "", !!c && c.plan === p, !openOf(coversOf(p)).length));
+        var list = coversOf(p), open = openOf(list), prices = (open.length ? open : list).map(function (x) { return x.price; });
+        plansBox.appendChild(choiceRow("plan", p.id, p.name, PLAN_SAYS[p.id] || "",
+          (prices.length > 1 ? "from " : "") + euros(Math.min.apply(null, prices)), !!c && c.plan === p, !open.length));
       });
       show(coverNote, ipad);
       enable(planNext, !!(c && c.cover.open));
       // An iPad has nothing more to choose, so its price is final here.
-      $("#planTotal").textContent = c ? euros(c.cover.price) : "…";
+      // An iPad has nothing more to choose, so its price is final here.
+      planNext.textContent = c && ipad ? "Continue · " + euros(c.cover.price) : "Continue";
 
       coversBox.textContent = "";
       if (c && !ipad) {
         coversOf(c.plan).forEach(function (x) {
-          coversBox.appendChild(choiceRow("cover", x.id, coverTitle(x), coverText(x), x === c.cover, !x.open));
+          coversBox.appendChild(choiceRow("cover", x.id, coverTitle(x), coverText(x), null, x === c.cover, !x.open));
         });
         $("#coverSub").textContent = "Apple can revoke any certificate. Choose whether your " + c.plan.name +
           " certificate is replaced free, and for how long.";
