@@ -285,6 +285,14 @@
       unavailable: ["Can't take orders right now", "Something isn't working on our side. Try again in a few minutes."],
       unreachable: ["The store can't be reached", "Check your connection, or try again in a few minutes."]
     };
+    // "21 December, 00:00", in this device's time zone.
+    function opening(ms) {
+      var d = new Date(ms);
+      try {
+        return d.toLocaleDateString("en-GB", { day: "numeric", month: "long" }) + ", " +
+          d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      } catch (e) { return d.toString(); }
+    }
     var ERRORS = {
       bad_udid: "That UDID isn't valid. Check it, or get it again with the profile.",
       bad_plan: "That certificate isn't sold any more. Go back and choose another.",
@@ -310,8 +318,13 @@
       return null;
     };
 
-    function showClosed(reason) {
+    function showClosed(reason, opensAt) {
       var text = CLOSED[reason] || CLOSED.unavailable;
+      if (reason === "closed" && opensAt > Date.now()) {
+        text = ["On sale from " + opening(opensAt), "Private certificates go on sale then. This page opens by itself."];
+        // Opens when the store does, give or take this device's clock.
+        setTimeout(function () { location.reload(); }, Math.min(opensAt - Date.now() + 3000, 2147483647));
+      }
       isOpen = false;
       $("#closedTitle").textContent = text[0];
       $("#closedText").textContent = text[1];
@@ -755,7 +768,7 @@
           planView();
           payView();
         }
-        if (!(r.ok && r.data.open)) showClosed(r.ok ? r.data.reason : "unavailable");
+        if (!(r.ok && r.data.open)) showClosed(r.ok ? r.data.reason : "unavailable", r.ok ? +r.data.opensAt || 0 : 0);
       }, function () { showClosed("unreachable"); });
     }
     loadStatus();
