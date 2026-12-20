@@ -83,7 +83,7 @@ STORE_LISTED = True
 STORE_API = "https://api.sideinstaller.net"
 # The cheapest certificate's price: the pages say "from" it. The order page
 # reads the whole price list from the store's /status.
-STORE_PRICE = "€6.25"
+STORE_PRICE = "€6"
 # What an affiliate earns from each certificate bought through their link
 # (certificate.html?ref=<code>); the store's AFFILIATE_CENTS says the same.
 STORE_CUT = "€1.20"

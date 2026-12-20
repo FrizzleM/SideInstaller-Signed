@@ -89,6 +89,22 @@
     return REF.test(code) ? code : null;
   }
   var ref = affiliate();
+  /* The store owner's test link, certificate.html?test=<key>: the store sells
+     to it as if WSF had stock. Kept on this device, so it outlasts the UDID
+     profile and Stripe; ?test=off forgets it. */
+  var TEST_KEY = "si-store-test";
+  var test = (function () {
+    var m = /[?&]test=([^&#]*)/.exec(location.search), v = null;
+    try {
+      if (m) {
+        v = decodeURIComponent(m[1]);
+        if (/^[A-Za-z0-9_-]{16,128}$/.test(v)) localStorage.setItem(TEST_KEY, v);
+        else localStorage.removeItem(TEST_KEY);
+      }
+      v = localStorage.getItem(TEST_KEY);
+    } catch (e) {}
+    return v && /^[A-Za-z0-9_-]{16,128}$/.test(v) ? v : null;
+  })();
   function here(hash) { return location.pathname + location.search + (hash === undefined ? location.hash : hash); }
   function setHash(hash) {
     try { history.replaceState(history.state, "", here(hash)); } catch (e) {}
@@ -632,7 +648,8 @@
         payLabel.textContent = "Opening checkout…";
         return api("POST", "/checkout", { udid: device.udid, kind: device.kind, model: device.model || undefined,
                                           plan: c.plan.id, protection: c.cover.id,
-                                          ref: ref || undefined, accept: true, turnstile: token || undefined });
+                                          ref: ref || undefined, test: test || undefined,
+                                          accept: true, turnstile: token || undefined });
       }).then(function (r) {
           botReset();
           if (r.ok && r.data.url) {
@@ -704,7 +721,14 @@
     go(first);
 
     function loadStatus() {
-      return api("GET", "/status").then(function (r) {
+      return api("GET", "/status" + (test ? "?test=" + encodeURIComponent(test) : "")).then(function (r) {
+        if (r.ok && r.data.test && !$("#testNote")) {
+          var note = doc.createElement("p");
+          note.id = "testNote";
+          note.className = "dock-note is-calm is-line";
+          note.textContent = "Test link: the store acts as if WSF had stock. Issuing still needs a real top-up.";
+          $("#closed").parentNode.insertBefore(note, $("#closed"));
+        }
         if (r.ok && r.data.turnstile && !bot.key) {
           bot.key = String(r.data.turnstile);
           bot.enforced = r.data.turnstileEnforced !== false;
