@@ -488,7 +488,8 @@
       setTier({ plan: plan.id, cover: (open[0] || list[0]).id });
     }
 
-    function choiceRow(name, value, title, text, price, on, off) {
+    // A row says no price (the step's Total does), only when it's sold out.
+    function choiceRow(name, value, title, text, on, off) {
       var row = doc.createElement("label"), input = doc.createElement("input");
       var words = doc.createElement("span"), b = doc.createElement("b"), cost = doc.createElement("span");
       row.className = "choice" + (on ? " is-on" : "") + (off ? " is-off" : "");
@@ -502,10 +503,10 @@
       words.appendChild(b);
       words.appendChild(doc.createTextNode(text));
       cost.className = "choice-price";
-      cost.textContent = off ? "Sold out" : price;
+      cost.textContent = "Sold out";
       row.appendChild(input);
       row.appendChild(words);
-      row.appendChild(cost);
+      if (off) row.appendChild(cost);
       return row;
     }
 
@@ -525,25 +526,23 @@
       var ipad = kindNow() === "ipad";
       plansBox.textContent = "";
       plans.forEach(function (p) {
-        var list = coversOf(p), open = openOf(list), prices = (open.length ? open : list).map(function (x) { return x.price; });
-        plansBox.appendChild(choiceRow("plan", p.id, p.name, PLAN_SAYS[p.id] || "",
-          (prices.length > 1 ? "from " : "") + euros(Math.min.apply(null, prices)), !!c && c.plan === p, !open.length));
+        plansBox.appendChild(choiceRow("plan", p.id, p.name, PLAN_SAYS[p.id] || "", !!c && c.plan === p, !openOf(coversOf(p)).length));
       });
       show(coverNote, ipad);
       enable(planNext, !!(c && c.cover.open));
       // An iPad has nothing more to choose, so its price is final here.
-      planNext.textContent = c && ipad ? "Continue · " + euros(c.cover.price) : "Continue";
+      $("#planTotal").textContent = c ? euros(c.cover.price) : "…";
 
       coversBox.textContent = "";
       if (c && !ipad) {
         coversOf(c.plan).forEach(function (x) {
-          coversBox.appendChild(choiceRow("cover", x.id, coverTitle(x), coverText(x), euros(x.price), x === c.cover, !x.open));
+          coversBox.appendChild(choiceRow("cover", x.id, coverTitle(x), coverText(x), x === c.cover, !x.open));
         });
         $("#coverSub").textContent = "Apple can revoke any certificate. Choose whether your " + c.plan.name +
           " certificate is replaced free, and for how long.";
       }
       enable(coverNext, !!(c && c.cover.open));
-      coverNext.textContent = c ? "Continue · " + euros(c.cover.price) : "Continue";
+      $("#coverTotal").textContent = c ? euros(c.cover.price) : "…";
     }
     // Keeps the keyboard where it was, since a choice redraws the rows.
     function refocus(box) {
