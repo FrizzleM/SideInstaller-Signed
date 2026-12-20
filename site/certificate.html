@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Private certificate · SideInstaller</title>
-<meta name="description" content="A signing certificate registered to your iPhone or iPad alone. {{STORE_PRICE}} for a year.">
+<meta name="description" content="A signing certificate registered to your iPhone or iPad alone. From {{STORE_PRICE}} for a year.">
 {{STORE_ROBOTS}}<!-- The store's API, which assets/store.js talks to. -->
 <meta name="store-api" content="{{STORE_API}}">
 {{HEAD}}
@@ -23,7 +23,7 @@
       <button type="button" class="setup-back is-off" id="back" aria-label="Back" tabindex="-1">
         <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg>
       </button>
-      <ol class="bars" id="bars" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+      <ol class="bars" id="bars" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
       <p class="visually-hidden" id="stepSay" aria-live="polite"></p>
     </div>
 
@@ -36,7 +36,7 @@
         <div class="screen-main">
           <div class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#seal"/></svg></div>
           <h2 class="screen-title" id="introTitle" tabindex="-1">Your own certificate</h2>
-          <p class="screen-sub">Registered to your iPhone or iPad alone. {{STORE_PRICE}} for a year.</p>
+          <p class="screen-sub">Registered to your iPhone or iPad alone. From {{STORE_PRICE}} for a year.</p>
           <ul class="perks">
             <li>
               <span class="perk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg></span>
@@ -114,8 +114,27 @@
         </div>
       </section>
 
-      <!-- 3 · Check and pay -->
-      <section class="screen is-dense" data-screen="pay" data-bar="3" aria-labelledby="payTitle" hidden>
+      <!-- 3 · The certificate: its plan, then what happens if Apple revokes it.
+           assets/store.js fills both in from the store's price list. -->
+      <section class="screen is-dense" data-screen="plan" data-bar="3" aria-labelledby="planTitle" hidden>
+        <div class="screen-main">
+          <div class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#seal"/></svg></div>
+          <h2 class="screen-title" id="planTitle" tabindex="-1">Choose your certificate</h2>
+          <p class="screen-sub">Each lasts a year and signs any app. Basic is right for most people.</p>
+          <p class="choices-label" id="plansLabel">Certificate</p>
+          <div class="choices" id="plans" role="radiogroup" aria-labelledby="plansLabel"></div>
+          <p class="choices-label" id="coversLabel">If Apple revokes it</p>
+          <div class="choices" id="covers" role="radiogroup" aria-labelledby="coversLabel"></div>
+          <p class="hint" id="coverNote" hidden>On iPad, a revoked certificate isn't replaced.</p>
+        </div>
+        <div class="dock">
+          <p class="form-error" id="planError" role="alert" hidden></p>
+          <button type="button" class="cta" id="planNext" aria-disabled="true">Continue</button>
+        </div>
+      </section>
+
+      <!-- 4 · Check and pay -->
+      <section class="screen is-dense" data-screen="pay" data-bar="4" aria-labelledby="payTitle" hidden>
         <div class="screen-main">
           <div class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg></div>
           <h2 class="screen-title" id="payTitle" tabindex="-1">Check and pay</h2>
@@ -123,11 +142,12 @@
           <p class="dock-note is-calm is-line" id="cancelNote" role="status" hidden>Payment cancelled. Nothing was charged.</p>
           <dl class="summary">
             <div><dt>Device</dt><dd id="sumDevice"></dd></div>
-            <div><dt>You get</dt><dd>Certificate and profile</dd></div>
+            <div><dt>Certificate</dt><dd id="sumPlan"></dd></div>
+            <div><dt>You get</dt><dd id="sumGet">Certificate and profile</dd></div>
             <div data-apps><dt>Plus</dt><dd>Feather and SideInstaller signed with it, to install within 24 hours</dd></div>
             <div><dt>Valid for</dt><dd>A year from issue</dd></div>
-            <div><dt id="sumCoverLabel">If Apple revokes it</dt><dd id="sumCover"></dd></div>
-            <div class="summary-total"><dt>Total</dt><dd>{{STORE_PRICE}}</dd></div>
+            <div><dt>If Apple revokes it</dt><dd id="sumCover"></dd></div>
+            <div class="summary-total"><dt>Total</dt><dd id="sumTotal">{{STORE_PRICE}}</dd></div>
           </dl>
         </div>
         <div class="dock">
@@ -145,8 +165,8 @@
         </div>
       </section>
 
-      <!-- 4 · The order: issuing, then the download -->
-      <section class="screen" data-screen="order" data-bar="4" aria-labelledby="orderTitle" hidden>
+      <!-- 5 · The order: issuing, then the download -->
+      <section class="screen" data-screen="order" data-bar="5" aria-labelledby="orderTitle" hidden>
         <div class="screen-main">
           <div class="tile" id="orderTile">
             <svg class="icon glyph" aria-hidden="true"><use id="orderGlyph" href="assets/icons.svg#file"/></svg>
@@ -206,8 +226,8 @@
         </div>
       </section>
 
-      <!-- 5 · Setting it up, then done -->
-      <section class="screen is-dense" data-screen="setup" data-bar="4" aria-labelledby="setupTitle" hidden>
+      <!-- 6 · Setting it up, then done -->
+      <section class="screen is-dense" data-screen="setup" data-bar="5" aria-labelledby="setupTitle" hidden>
         <div class="screen-main">
           <div class="tile" id="setupTile">
             <svg class="icon glyph" aria-hidden="true"><use href="assets/icons.svg#wrench"/></svg>
@@ -220,7 +240,7 @@
             <li><button type="button" role="checkbox" aria-checked="false"><span class="todo-box"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg></span>
               <span><b>Open the zip in Files</b>Tap it in Downloads. It unpacks into a folder.</span></button></li>
             <li><button type="button" role="checkbox" aria-checked="false"><span class="todo-box"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg></span>
-              <span><b>Import it into your signing app</b>In Feather, ESign or KSign, add the <code>.p12</code> and <code>.mobileprovision</code> from the <b>Distribution</b> folder, with the password <code class="pw"></code>. <span data-apps>Installed Feather from the order page? It's in there already.</span></span></button></li>
+              <span><b>Import it into your signing app</b>In Feather, ESign or KSign, add the <code>.p12</code> and <code>.mobileprovision</code> from the <b>Distribution</b> folder, with the password <code class="pw"></code>. <span data-dev hidden>For JIT, use the ones in the <b>Developer</b> folder instead.</span> <span data-apps>Installed Feather from the order page? It's in there already.</span></span></button></li>
             <li><button type="button" role="checkbox" aria-checked="false"><span class="todo-box"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg></span>
               <span><b>Sign and install</b>Sign SideInstaller, or any other app, and install it.</span></button></li>
           </ul>
@@ -253,6 +273,13 @@
         </div>
       </details>
       <details>
+        <summary>Which certificate should I choose?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
+        <div>
+          <p><b>Basic</b>, for most people: it signs any app. <b>JIT</b> adds a development certificate, which apps that need JIT, such as emulators, use. <b>PPQless</b> certificates skip Apple's provisioning check when an app opens, so they're less likely to be revoked, and Apple doesn't see which apps you use. <b>JIT + PPQless</b> is both.</p>
+          <p>Each lasts a year. You also choose what happens if Apple revokes it: see below.</p>
+        </div>
+      </details>
+      <details>
         <summary>Can I use it on another device?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
         <div>
           <p>No. It's registered to one UDID, and what you sign with it installs on that device only.</p>
@@ -261,7 +288,8 @@
       <details>
         <summary>What if Apple revokes it?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
         <div>
-          <p>Apple can revoke any certificate. On iPhone, one revoked in its first 60 days is replaced free: ask on the <a href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener">Discord</a>, with the email you paid with. On iPad there's no replacement.</p>
+          <p>Apple can revoke any certificate. On iPhone, what happens then is what you chose when you bought it. A Basic certificate is replaced free if it's revoked within 60 days of being issued, or 90, 180 days or its whole year if you chose those. The others come without replacement, or with 30 days of it, or with one free replacement at any time in their year.</p>
+          <p>To get a replacement, ask on the <a href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener">Discord</a>, with the email you paid with. On iPad there's no replacement.</p>
         </div>
       </details>
       <details>
@@ -279,7 +307,7 @@
       <details>
         <summary>Is there an affiliate program?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
         <div>
-          <p>Yes. Ask on the <a href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener">Discord</a> for your own link to this page. Every certificate bought through it earns you {{STORE_CUT}}, and buyers still pay {{STORE_PRICE}}.</p>
+          <p>Yes. Ask on the <a href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener">Discord</a> for your own link to this page. Every certificate bought through it earns you {{STORE_CUT}}, and buyers pay the usual price.</p>
         </div>
       </details>
     </div>

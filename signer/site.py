@@ -81,7 +81,9 @@ STORE_OPEN = True
 # 2026, after a real purchase went through.
 STORE_LISTED = True
 STORE_API = "https://api.sideinstaller.net"
-STORE_PRICE = "€6"
+# The cheapest certificate's price: the pages say "from" it. The order page
+# reads the whole price list from the store's /status.
+STORE_PRICE = "€6.25"
 # What an affiliate earns from each certificate bought through their link
 # (certificate.html?ref=<code>); the store's AFFILIATE_CENTS says the same.
 STORE_CUT = "€1.20"
@@ -98,21 +100,21 @@ STORE_PROMOS = {
         '<div class="promo">\n'
         '          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg>\n'
         '          <p><b>Rather have a certificate of your own?</b> One registered to your device alone, '
-        'not shared like these. {price} for a year.</p>\n'
+        'not shared like these. From {price} for a year.</p>\n'
         '          <a class="btn btn-sm btn-secondary" href="certificate.html">Get yours</a>\n'
         '        </div>'),
     "{{STORE_PANEL}}": (
         '<div class="panel">\n'
         '      <h2 class="title">Your own certificate</h2>\n'
         '      <p>A signing certificate registered to your iPhone or iPad alone, not shared like the ones '
-        'under Legacy. {price} for a year.</p>\n'
+        'under Legacy. From {price} for a year.</p>\n'
         '      <a class="btn btn-secondary" href="certificate.html">Learn more</a>\n'
         '    </div>'),
     "{{STORE_PROMO_START}}": (
         '<div class="promo promo-wide" data-reveal>\n'
         '      <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg>\n'
         '      <p><b>Rather not share a certificate?</b> A private one is registered to your device alone. '
-        '{price} for a year.</p>\n'
+        'From {price} for a year.</p>\n'
         '      <a class="btn btn-secondary" href="certificate.html">Learn more</a>\n'
         '    </div>'),
     "{{STORE_FAQ_PICK}}": (
@@ -125,9 +127,9 @@ STORE_PROMOS = {
         '        <div>\n'
         '          <p>A signing certificate registered to one iPhone or iPad, by its UDID. The certificates '
         'under Legacy are shared by everyone who installs from them; a private one is yours alone.</p>\n'
-        '          <p>It\'s {price} for a year. Sign SideInstaller or any other app with it, in a signing '
-        'app such as Feather or ESign. Apple can still revoke any certificate: on iPhone, one revoked in '
-        'its first 60 days is replaced free, and on iPad there\'s no replacement.</p>\n'
+        '          <p>It\'s from {price} for a year. Sign SideInstaller or any other app with it, in a signing '
+        'app such as Feather or ESign. Apple can still revoke any certificate: on iPhone, one is replaced '
+        'free for as long as the protection you choose lasts, and on iPad there\'s no replacement.</p>\n'
         '          <p><a href="certificate.html">Get a private certificate</a></p>\n'
         '        </div>\n'
         '      </details>\n'
@@ -137,7 +139,7 @@ STORE_PROMOS = {
         '        <div>\n'
         '          <p>Yes. Ask on the <a href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener">'
         'Discord</a> for your own link to the <a href="certificate.html">private certificate</a> page. Every '
-        'certificate bought through it earns you {cut}, and buyers still pay {price}.</p>\n'
+        'certificate bought through it earns you {cut}, and buyers pay the usual price.</p>\n'
         '        </div>\n'
         '      </details>'),
     "{{STORE_FAQ_COST}}": (

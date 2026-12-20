@@ -22,14 +22,22 @@
 <!-- @sections -->
   <section id="sale">
     <h2 class="sec"><span class="num">{{num}}</span>Terms of Sale: Private Certificates</h2>
-    <p class="updated" style="margin:0 0 16px">In force from 18 December 2026</p>
+    <p class="updated" style="margin:0 0 16px">In force from 20 December 2026</p>
     <p>These Terms of Sale apply when you buy a private certificate at <a href="certificate.html">sideinstaller.net/certificate.html</a>. The Terms of Service above apply too; where the two differ about a purchase, these Terms of Sale apply. <b>Nothing in them limits the rights consumer law gives you.</b></p>
     <ol>
       <li><b>Who sells.</b> The seller ("we") is Tommaso d'Addio, in Italy, at <a href="mailto:stickymeme.questions@gmail.com">stickymeme.questions@gmail.com</a>. Stripe takes the payment on our behalf.</li>
-      <li><b>What you buy.</b> A signing certificate and a provisioning profile registered to one iPhone or iPad, identified by its UDID: a Distribution <code>.p12</code> and <code>.mobileprovision</code>, in a zip. It's valid for one year from the day it's issued, and it's a single purchase: nothing renews, and next year's certificate is a new order. You import it into a signing app of your choice (such as Feather, ESign or KSign) to sign apps, which then install on that device only. It can't be moved to another device. <b>It's a distribution certificate, not a development one.</b> Apps signed with it can't use JIT or the Increased Memory Limit.</li>
+      <li><b>What you buy.</b> A signing certificate and a provisioning profile registered to one iPhone or iPad, identified by its UDID, in a zip, of the kind you choose on the order page:
+        <ul>
+          <li><b>Basic:</b> a Distribution <code>.p12</code> and <code>.mobileprovision</code>. <b>It's a distribution certificate, not a development one:</b> apps signed with it can't use JIT or the Increased Memory Limit.</li>
+          <li><b>JIT:</b> the same, plus a development certificate and profile (in a Developer folder) that allow debugging, which apps need for JIT.</li>
+          <li><b>PPQless:</b> a distribution certificate whose apps aren't checked with Apple when they open (Apple's provisioning profile qualification, PPQ). The supplier says that makes it less likely to be revoked; it doesn't mean it can't be.</li>
+          <li><b>JIT + PPQless:</b> both of the above.</li>
+        </ul>
+        <p>Each is valid for one year from the day it's issued, and it's a single purchase: nothing renews, and next year's certificate is a new order. You import it into a signing app of your choice (such as Feather, ESign or KSign) to sign apps, which then install on that device only. It can't be moved to another device.</p>
+      </li>
       <li><b>Where it comes from.</b> The certificate is issued by a third-party supplier, WSF (<a href="https://wsfstore.cc" target="_blank" rel="noopener">wsfstore.cc</a>), from Apple developer accounts that it holds. Neither we nor the supplier are affiliated with Apple. <b>Apple can revoke any certificate at any time, for any reason, and apps signed with a revoked certificate stop opening.</b> That's how these certificates work, and what happens then is set out in point 8.</li>
-      <li><b>Price and payment.</b> €6 for one certificate, paid once. The price shown before you pay is all you pay: the seller isn't registered for VAT, so none is added. You pay by card, Apple Pay or Google Pay, through Stripe. We never see your card details.</li>
-      <li><b>Your order.</b> You give the UDID of the device and say whether it's an iPhone or an iPad, tick the box on the order page and in Stripe's checkout, and pay. The contract is made when Stripe confirms the payment.
+      <li><b>Price and payment.</b> The price of the certificate and protection you choose (point 8), shown on the order page and in Stripe's checkout, paid once. The price shown before you pay is all you pay: the seller isn't registered for VAT, so none is added. You pay by card, Apple Pay or Google Pay, through Stripe. We never see your card details.</li>
+      <li><b>Your order.</b> You give the UDID of the device, say whether it's an iPhone or an iPad, choose the certificate and its protection, tick the box on the order page and in Stripe's checkout, and pay. The contract is made when Stripe confirms the payment.
         <ul>
           <li><b>Check the UDID.</b> The certificate is issued for exactly the UDID you give. It can't be moved to another one afterwards, so one typed wrong isn't replaced or refunded.</li>
           <li><b>A device that already has a certificate.</b> If you buy one for a UDID that a certificate was already bought for, from sideinstaller.net or any other site, it may be a duplicate. Duplicates aren't refunded.</li>
@@ -39,8 +47,8 @@
       <li><b>No withdrawal once it's issued.</b> Online purchases can normally be cancelled within 14 days. For digital content, that right ends once supply has started, if you asked for it to start straight away and acknowledged that you'd lose the right. You do both before paying, by ticking the box ("Issue it straight away. I understand I can't withdraw once it's issued, and I accept the Terms of Sale") on the order page and in Stripe's checkout. So once the certificate is issued, you can't withdraw from the purchase. Until it's issued, nothing is supplied, and an order that's never issued is refunded in full.</li>
       <li><b>If Apple revokes it.</b>
         <ul>
-          <li><b>On iPhone, within 60 days of being issued:</b> we replace it free of charge with a new certificate for the same device (within 30 days for certificates bought before 18 December 2026). Ask on the <a href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener">SideInstaller Discord</a> or by email, giving the email address you paid with.</li>
-          <li><b>On iPhone after those 60 days, and on iPad at any time:</b> there's no replacement and no refund. The order page says so before you pay.</li>
+          <li><b>On iPhone, with the protection you chose:</b> we replace it free of charge with a new certificate of the same kind for the same device, if it's revoked within the protection's period from the day it was issued (30, 60, 90 or 180 days, or its year), as many times as that takes. With a one-time replacement, we replace it once, the first time it's revoked during its year. Certificates bought before 20 December 2026 have 60 days (30 days if bought before 18 December 2026). Ask on the <a href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener">SideInstaller Discord</a> or by email, giving the email address you paid with.</li>
+          <li><b>On iPhone without protection, after its period or once its one replacement is used, and on iPad at any time:</b> there's no replacement and no refund. The order page says so before you pay.</li>
         </ul>
         <p>This is separate from your legal guarantee. If the certificate wasn't as described when it was supplied (the files don't work, or it never let you install apps on the device it was made for), tell us and we'll replace it or, if we can't, refund you, as consumer law provides.</p>
       </li>
@@ -53,7 +61,7 @@
 
   <section id="sale-privacy">
     <h2 class="sec"><span class="num">{{num}}</span>Privacy: Private Certificates</h2>
-    <p class="updated" style="margin:0 0 16px">Updated 18 December 2026</p>
+    <p class="updated" style="margin:0 0 16px">Updated 20 December 2026</p>
     <p>The app itself sends nothing to us. A private certificate is different: to make one for your device and take the payment, the store needs some data, described here.</p>
     <ol>
       <li><b>Who's responsible.</b> The controller is the seller named in the Terms of Sale: Tommaso d'Addio, in Italy. For anything in this notice, email <a href="mailto:stickymeme.questions@gmail.com">stickymeme.questions@gmail.com</a>.</li>
@@ -72,10 +80,10 @@
       <li><b>Who else receives it.</b>
         <ul>
           <li><b>Stripe</b>, which takes the payment: your email address, your payment details, the UDID, which appears on the invoice, and an affiliate's code if you came through their link. For some purposes (preventing fraud, meeting its own legal duties) Stripe decides how to use the data itself, under <a href="https://stripe.com/privacy" target="_blank" rel="noopener">its own privacy policy</a>.</li>
-          <li><b>WSF</b> (<a href="https://wsfstore.cc" target="_blank" rel="noopener">wsfstore.cc</a>), the certificate supplier: only the UDID and the kind of device, to issue the certificate.</li>
+          <li><b>WSF</b> (<a href="https://wsfstore.cc" target="_blank" rel="noopener">wsfstore.cc</a>), the certificate supplier: only the UDID, the kind of device and the certificate you chose, to issue it.</li>
           <li><b>Apple</b>: the supplier registers the UDID in an Apple developer account, which is how any certificate is made for a device. Apple handles it under <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">its own privacy policy</a>.</li>
           <li><b>Cloudflare</b>, which runs the store and keeps its database, in Western Europe. It also keeps technical logs of the store's requests for a few days. When you use the order page's install buttons, the store signs the app with your certificate at Cloudflare, at that moment, and sends it straight to your device: neither the certificate nor the signed app is kept. Before the payment page opens, Cloudflare's Turnstile checks that a person and not a bot is buying: it looks at your browser, your device's settings and your IP address, and tells the store only whether the check passed. Cloudflare handles that data under <a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener">its Turnstile privacy policy</a>.</li>
-          <li><b>Discord</b>, where the store's alerts reach us: they name Stripe's payment reference, the kind of device and the last six characters of the UDID, never your email address.</li>
+          <li><b>Discord</b>, where the store's alerts reach us: they name Stripe's payment reference, the kind of device, the last six characters of the UDID and the certificate bought, never your email address.</li>
         </ul>
         <p>Stripe, Cloudflare and Discord are based in the United States, and data that goes to them from the European Economic Area is covered by the EU–US Data Privacy Framework or the European Commission's standard contractual clauses. <b>WSF doesn't say who runs it or in which country</b>, so its country may not be one the EU considers to protect data adequately, and there's no agreement with it that would make up for that. Sending it the UDID and the kind of device is still allowed, because there's no other way to issue the certificate you're buying (Article 49(1)(b) GDPR). That's why nothing else goes to WSF.</p>
       </li>

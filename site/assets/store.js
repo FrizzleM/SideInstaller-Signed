@@ -1,12 +1,14 @@
 /* sideinstaller.net: the private-certificate store (certificate.html).
 
    The purchase is drawn like the app's own setup: one screen at a time, under
-   a bar that fills a segment per step. Welcome, the device, check and pay,
-   then the order (issuing, the download) and setting it up.
+   a bar that fills a segment per step. Welcome, the device, the certificate
+   (its plan and protection), check and pay, then the order (issuing, the
+   download) and setting it up.
 
    It talks to the store's API, whose address is in the page's store-api meta
-   tag: GET /status and POST /checkout to buy, GET /order/:id to follow an
-   order, and plain links to the UDID profile and to the certificate's zip.
+   tag: GET /status (whether it sells, and its price list) and POST /checkout
+   to buy, GET /order/:id to follow an order, and plain links to the UDID
+   profile and to the certificate's zip.
    What the page opens on depends on what follows the # in its address:
 
      #udid=…&model=…   back from the UDID profile: the device screen
@@ -40,7 +42,7 @@
   // The store checks UDIDs and models the same way (src/udid.ts there).
   var UDID_NEW = /^[0-9A-F]{8}-[0-9A-F]{16}$/, UDID_OLD = /^[0-9a-f]{40}$/;
   var MODEL = /^(iPhone|iPad|iPod|Watch|AppleTV|RealityDevice)\d{1,3},\d{1,3}$/;
-  var DEVICE_KEY = "si-store-device";
+  var DEVICE_KEY = "si-store-device", TIER_KEY = "si-store-tier";
   // The same rule as the store's (src/affiliates.ts there).
   var REF = /^[a-z0-9][a-z0-9-]{1,31}$/;
   // An order is followed every 3 seconds for 10 minutes, then on request.
@@ -62,6 +64,13 @@
     return model.indexOf("iPhone") === 0 ? "iphone" : model.indexOf("iPad") === 0 ? "ipad" : "other";
   }
   function kindName(kind) { return kind === "ipad" ? "iPad" : "iPhone"; }
+  function euros(cents) { return "€" + (cents / 100).toFixed(2); }
+  // What happens if Apple revokes it, as the store's price list says: { days }, "once" or null.
+  function replaceSays(r, kind) {
+    if (kind === "ipad" || !r) return null;
+    if (r === "once") return "Replaced free once";
+    return r.days > 365 ? "Replaced free all year" : "Replaced free within " + r.days + " days";
+  }
 
   function readHash() {
     var out = {};
@@ -148,10 +157,11 @@
   var setup = $("#setup"), bars = $("#bars"), barItems = $$("li", bars), backBtn = $("#back");
   var stepSay = $("#stepSay"), screens = {};
   $$(".screen").forEach(function (s) { screens[s.getAttribute("data-screen")] = s; });
-  var ORDER = ["intro", "device", "pay", "order", "setup"];
-  var NAMES = { intro: "Welcome", device: "Your device", pay: "Check and pay", order: "Your certificate", setup: "Set it up" };
+  var ORDER = ["intro", "device", "plan", "pay", "order", "setup"];
+  var NAMES = { intro: "Welcome", device: "Your device", plan: "Choose your certificate", pay: "Check and pay",
+                order: "Your certificate", setup: "Set it up" };
   // Where the on-screen Back goes. The order has none: it's been paid for.
-  var BACK = { device: "intro", pay: "device", setup: "order" };
+  var BACK = { device: "intro", plan: "device", pay: "plan", setup: "order" };
   var current = null, depth = 0, guard = null;
 
   function go(name, how) {
@@ -171,7 +181,7 @@
     barItems.forEach(function (li, i) { li.classList.toggle("is-on", i < bar); });
     backBtn.classList.toggle("is-off", !BACK[name]);
     backBtn.tabIndex = BACK[name] ? 0 : -1;
-    stepSay.textContent = "Step " + bar + " of 4: " + NAMES[name];
+    stepSay.textContent = "Step " + bar + " of " + barItems.length + ": " + NAMES[name];
 
     if (prev) {
       prev.classList.remove("in-l", "in-r");
@@ -238,7 +248,11 @@
     var deviceNext = $("#deviceNext"), deviceAlt = $("#deviceAlt");
     var agree = $("#agree"), accept = $("#accept"), buyBtn = $("#buyBtn"), buyError = $("#buyError");
     var payLabel = $(".cta-label", buyBtn), payText = payLabel.textContent;
+    var plansBox = $("#plans"), coversBox = $("#covers"), coversLabel = $("#coversLabel"), coverNote = $("#coverNote");
+    var planNext = $("#planNext"), planError = $("#planError");
     var device = null, picked = null, busy = false, isOpen = true;
+    // The store's price list, once /status has answered; and the choice from it, { plan, cover } ids.
+    var plans = null, tier = savedTier();
 
     // iPadOS says it's a Mac, so count touch points, as site.js does.
     var ua = navigator.userAgent;
@@ -256,6 +270,8 @@
     };
     var ERRORS = {
       bad_udid: "That UDID isn't valid. Check it, or get it again with the profile.",
+      bad_plan: "That certificate isn't sold any more. Go back and choose another.",
+      ipad_protection: "On iPad, certificates come without paid protection. Go back and choose another.",
       kind_needed: "Choose whether it's an iPhone or an iPad.",
       unsupported_device: "Certificates are only sold for iPhone and iPad.",
       terms_needed: "Tick the box above first.",
@@ -270,7 +286,8 @@
     // without a device, however Back and Forward land.
     guard = function (s) {
       if (!isOpen && s !== "intro") return "intro";
-      if (s === "pay" && !device) return "device";
+      if ((s === "plan" || s === "pay") && !device) return "device";
+      if (s === "pay" && plans && !chosen()) return "plan";
       if (s === "order" || s === "setup") return "intro";
       return null;
     };
@@ -325,6 +342,7 @@
       try { sessionStorage.setItem(DEVICE_KEY, JSON.stringify(d)); } catch (e) {}
       say(udidError, "");
       deviceView();
+      planView();
       payView();
     }
     function savedDevice() {
@@ -389,7 +407,137 @@
       if (pasting) udidInput.focus();
     });
     startBtn.addEventListener("click", function () { go("device", { push: true }); });
-    deviceNext.addEventListener("click", function () { go("pay", { push: true }); });
+    deviceNext.addEventListener("click", function () { go("plan", { push: true }); });
+
+    /* ----- the certificate: its plan, then what happens if Apple revokes it ----- */
+
+    var PLAN_SAYS = {
+      basic: "Signs any app. Right for most people.",
+      jit: "Adds a development certificate, for JIT apps such as emulators.",
+      ppqless: "Less likely to be revoked. Apple doesn't see your apps.",
+      jit_ppqless: "JIT and PPQless together."
+    };
+    function coverTitle(c) {
+      return !c.replace ? "None" : c.replace === "once" ? "Once" : c.replace.days > 365 ? "A year" : c.replace.days + " days";
+    }
+    function coverText(c) {
+      if (!c.replace) return "Not replaced if it's revoked";
+      if (c.replace === "once") return "Replaced free the first time it's revoked";
+      return c.replace.days > 365 ? "Replaced free whenever it's revoked" : "Replaced free if revoked within " + c.replace.days + " days";
+    }
+
+    function kindNow() { return device ? device.kind : onIpad ? "ipad" : "iphone"; }
+    function findPlan(id) { return (plans || []).filter(function (p) { return p.id === id; })[0] || null; }
+    // An iPad gets the plan's included protection only.
+    function coversOf(plan) {
+      var ipad = kindNow() === "ipad";
+      return plan.covers.filter(function (c) { return !ipad || c.ipad; });
+    }
+    function openOf(list) { return list.filter(function (c) { return c.open; }); }
+    // The choice, as the price list has it; null if there's none (or it isn't sold).
+    function chosen() {
+      var plan = tier && findPlan(tier.plan);
+      var cover = plan && coversOf(plan).filter(function (c) { return c.id === tier.cover; })[0];
+      return cover ? { plan: plan, cover: cover } : null;
+    }
+    function setTier(t) {
+      tier = t;
+      try { sessionStorage.setItem(TIER_KEY, JSON.stringify(t)); } catch (e) {}
+    }
+    function savedTier() {
+      try {
+        var t = JSON.parse(sessionStorage.getItem(TIER_KEY) || "null");
+        if (t && typeof t.plan === "string" && typeof t.cover === "string") return t;
+      } catch (e) {}
+      return null;
+    }
+    // A plan, with its first protection that can be bought (its included one, mostly).
+    function pickPlan(plan) {
+      var list = coversOf(plan), open = openOf(list);
+      setTier({ plan: plan.id, cover: (open[0] || list[0]).id });
+    }
+
+    function choiceRow(name, value, title, text, price, on, off) {
+      var row = doc.createElement("label"), input = doc.createElement("input");
+      var words = doc.createElement("span"), b = doc.createElement("b"), cost = doc.createElement("span");
+      row.className = "choice" + (on ? " is-on" : "") + (off ? " is-off" : "");
+      input.type = "radio";
+      input.name = name;
+      input.value = value;
+      input.checked = on;
+      input.disabled = off;
+      words.className = "choice-text";
+      b.textContent = title;
+      words.appendChild(b);
+      words.appendChild(doc.createTextNode(text));
+      cost.className = "choice-price";
+      cost.textContent = off ? "Sold out" : price;
+      row.appendChild(input);
+      row.appendChild(words);
+      row.appendChild(cost);
+      return row;
+    }
+
+    function planView() {
+      if (!plans) return;
+      // Nothing chosen yet, or what was chosen can't be bought now: the same
+      // plan with what it can have, else the first plan that can be bought.
+      var c = chosen();
+      if (!c || !c.cover.open) {
+        var plan = c ? c.plan : findPlan(tier && tier.plan);
+        if (!plan || !openOf(coversOf(plan)).length) {
+          plan = plans.filter(function (p) { return openOf(coversOf(p)).length; })[0] || plans[0];
+        }
+        if (plan) pickPlan(plan);
+        c = chosen();
+      }
+      var ipad = kindNow() === "ipad";
+      plansBox.textContent = "";
+      plans.forEach(function (p) {
+        var list = coversOf(p), open = openOf(list), prices = (open.length ? open : list).map(function (x) { return x.price; });
+        plansBox.appendChild(choiceRow("plan", p.id, p.name, PLAN_SAYS[p.id] || "",
+          (prices.length > 1 ? "from " : "") + euros(Math.min.apply(null, prices)), !!c && c.plan === p, !open.length));
+      });
+      coversBox.textContent = "";
+      if (c && !ipad) {
+        coversOf(c.plan).forEach(function (x) {
+          coversBox.appendChild(choiceRow("cover", x.id, coverTitle(x), coverText(x), euros(x.price), x === c.cover, !x.open));
+        });
+      }
+      show(coversLabel, !!c && !ipad);
+      show(coversBox, !!c && !ipad);
+      show(coverNote, ipad);
+      enable(planNext, !!(c && c.cover.open));
+      planNext.textContent = c ? "Continue · " + euros(c.cover.price) : "Continue";
+    }
+    // Keeps the keyboard where it was, since a choice redraws the rows.
+    function refocus(box) {
+      var input = box.querySelector("input:checked");
+      if (input) input.focus();
+    }
+    plansBox.addEventListener("change", function (e) {
+      var plan = findPlan(e.target.value);
+      if (!plan) return;
+      pickPlan(plan);
+      say(planError, "");
+      planView();
+      payView();
+      refocus(plansBox);
+    });
+    coversBox.addEventListener("change", function (e) {
+      if (!tier) return;
+      setTier({ plan: tier.plan, cover: e.target.value });
+      say(planError, "");
+      planView();
+      payView();
+      refocus(coversBox);
+    });
+    planNext.addEventListener("click", function () {
+      var c = chosen();
+      if (!c || !c.cover.open) return;
+      payView();
+      go("pay", { push: true });
+    });
 
     /* ----- the bot check: Cloudflare Turnstile, when the store asks for it ----- */
 
@@ -450,11 +598,15 @@
     function payView() {
       if (!device) return;
       botMaybe();
-      var cover = $("#sumCover");
+      var c = chosen(), cover = $("#sumCover"), says = c ? replaceSays(c.cover.replace, device.kind) : null;
       $("#sumDevice").textContent = kindName(device.kind) + " · …" + device.udid.slice(-6);
-      $("#sumCoverLabel").textContent = device.kind === "ipad" ? "If Apple revokes it" : "Revoked in 60 days";
-      cover.textContent = device.kind === "ipad" ? "No replacement" : "Replaced free";
-      cover.classList.toggle("is-warn", device.kind === "ipad");
+      $("#sumPlan").textContent = c ? c.plan.name : "…";
+      $("#sumGet").textContent = c && c.plan.developer ? "Distribution and JIT certificates" : "Certificate and profile";
+      cover.textContent = !c ? "…" : says || "No replacement";
+      cover.classList.toggle("is-warn", !!c && !says);
+      $("#sumTotal").textContent = c ? euros(c.cover.price) : "…";
+      if (c) payText = "Pay " + euros(c.cover.price);
+      if (!busy) payLabel.textContent = payText;
     }
 
     accept.addEventListener("change", function () {
@@ -465,6 +617,8 @@
     buyBtn.addEventListener("click", function () {
       if (busy) return;
       if (!device) return go("device");
+      var c = chosen();
+      if (!c) return go("plan");
       if (!accept.checked) {
         say(buyError, ERRORS.terms_needed);
         replay(agree, "is-nudged");
@@ -477,6 +631,7 @@
       botToken().then(function (token) {
         payLabel.textContent = "Opening checkout…";
         return api("POST", "/checkout", { udid: device.udid, kind: device.kind, model: device.model || undefined,
+                                          plan: c.plan.id, protection: c.cover.id,
                                           ref: ref || undefined, accept: true, turnstile: token || undefined });
       }).then(function (r) {
           botReset();
@@ -485,7 +640,8 @@
             return;
           }
           var code = r.data.error;
-          if (CLOSED[code]) showClosed(code);
+          if (code === "sold_out" || code === "busy") gone(code);
+          else if (CLOSED[code]) showClosed(code);
           else say(buyError, ERRORS[code] || ERRORS.payments_unavailable);
           ready();
         }, function () {
@@ -494,6 +650,16 @@
           ready();
         });
     });
+    // This certificate can't be bought right now: if others can, back to choosing.
+    function gone(code) {
+      loadStatus().then(function () {
+        if (!isOpen) return;
+        go("plan");
+        say(planError, code === "busy"
+          ? "The last of that one are in other people's checkouts right now. Choose another, or try again in a few minutes."
+          : "That one has just sold out. Choose another.");
+      });
+    }
     function ready() {
       busy = false;
       buyBtn.classList.remove("is-busy");
@@ -529,7 +695,7 @@
       // Back from Stripe without paying: straight back to paying.
       if (hash.cancelled !== undefined && device) {
         show($("#cancelNote"), true);
-        first = "pay";
+        first = tier ? "pay" : "plan";
       }
     }
     deviceView();
@@ -537,15 +703,23 @@
     setup.classList.add("is-first");
     go(first);
 
-    api("GET", "/status").then(function (r) {
-      if (r.ok && r.data.turnstile) {
-        bot.key = String(r.data.turnstile);
-        bot.enforced = r.data.turnstileEnforced !== false;
-        botMaybe();
-      }
-      if (r.ok && r.data.apps === false) appsOff();
-      if (!(r.ok && r.data.open)) showClosed(r.ok ? r.data.reason : "unavailable");
-    }, function () { showClosed("unreachable"); });
+    function loadStatus() {
+      return api("GET", "/status").then(function (r) {
+        if (r.ok && r.data.turnstile && !bot.key) {
+          bot.key = String(r.data.turnstile);
+          bot.enforced = r.data.turnstileEnforced !== false;
+          botMaybe();
+        }
+        if (r.ok && r.data.apps === false) appsOff();
+        if (r.ok && r.data.plans && r.data.plans.length) {
+          plans = r.data.plans;
+          planView();
+          payView();
+        }
+        if (!(r.ok && r.data.open)) showClosed(r.ok ? r.data.reason : "unavailable");
+      }, function () { showClosed("unreachable"); });
+    }
+    loadStatus();
   }
 
   /* ---------- an order ---------- */
@@ -609,7 +783,7 @@
           return o.slow
             ? "This is taking longer than usual. You can close this page: the link in Stripe's email brings you back. If the certificate can't be issued, you're refunded in full automatically."
             : "For " + device + ". Usually a few seconds.";
-        case "ready": return "Issued for " + device + ".";
+        case "ready": return (o.planName ? o.planName + " certificate, issued for " : "Issued for ") + device + ".";
         case "refunded":
           if (o.refundReason === "duplicate") return "This device already had a certificate from an earlier order, so this payment was refunded in full. The email Stripe sent for that order links to it.";
           if (o.refundReason === "registered") return "This device already has an active certificate from somewhere else, so a new one can't be issued until that one expires or is revoked. Your payment was refunded in full. It can take 5 to 10 days to show on your statement.";
@@ -661,7 +835,12 @@
       if (isReady) {
         $("#password").textContent = o.password;
         $$(".pw").forEach(function (c) { c.textContent = o.password; });
-        $("#validity").textContent = "Valid until " + date(o.validUntil);
+        var r = o.replace, cover = !r || o.kind === "ipad" ? ""
+          : r === "once" ? " Replaced free once if Apple revokes it."
+          : r.days > 365 ? " Replaced free whenever Apple revokes it."
+          : " Replaced free if Apple revokes it before " + date(o.issuedAt + r.days * 864e5) + ".";
+        $("#validity").textContent = "Valid until " + date(o.validUntil) + "." + cover;
+        $$("[data-dev]").forEach(function (n) { show(n, !!o.developer); });
         if (!celebrated && (watched || Date.now() - o.issuedAt < FRESH_MS)) celebrate(tile);
         celebrated = true;
         if (downloadFailed) {
