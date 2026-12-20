@@ -23,7 +23,7 @@
       <button type="button" class="setup-back is-off" id="back" aria-label="Back" tabindex="-1">
         <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg>
       </button>
-      <ol class="bars" id="bars" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+      <ol class="bars" id="bars" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li></ol>
       <p class="visually-hidden" id="stepSay" aria-live="polite"></p>
     </div>
 
@@ -114,17 +114,13 @@
         </div>
       </section>
 
-      <!-- 3 · The certificate: its plan, then what happens if Apple revokes it.
-           assets/store.js fills both in from the store's price list. -->
+      <!-- 3 · The certificate. assets/store.js fills it in from the store's price list. -->
       <section class="screen is-dense" data-screen="plan" data-bar="3" aria-labelledby="planTitle" hidden>
         <div class="screen-main">
           <div class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#seal"/></svg></div>
           <h2 class="screen-title" id="planTitle" tabindex="-1">Choose your certificate</h2>
           <p class="screen-sub">Each lasts a year and signs any app. Basic is right for most people.</p>
-          <p class="choices-label" id="plansLabel">Certificate</p>
-          <div class="choices" id="plans" role="radiogroup" aria-labelledby="plansLabel"></div>
-          <p class="choices-label" id="coversLabel">If Apple revokes it</p>
-          <div class="choices" id="covers" role="radiogroup" aria-labelledby="coversLabel"></div>
+          <div class="choices" id="plans" role="radiogroup" aria-labelledby="planTitle"></div>
           <p class="hint" id="coverNote" hidden>On iPad, a revoked certificate isn't replaced.</p>
         </div>
         <div class="dock">
@@ -133,8 +129,22 @@
         </div>
       </section>
 
-      <!-- 4 · Check and pay -->
-      <section class="screen is-dense" data-screen="pay" data-bar="4" aria-labelledby="payTitle" hidden>
+      <!-- 4 · Its protection: what happens if Apple revokes it (iPhone only). -->
+      <section class="screen is-dense" data-screen="cover" data-bar="4" aria-labelledby="coverTitle" hidden>
+        <div class="screen-main">
+          <div class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#shield"/></svg></div>
+          <h2 class="screen-title" id="coverTitle" tabindex="-1">If Apple revokes it</h2>
+          <p class="screen-sub" id="coverSub">Apple can revoke any certificate. Choose whether yours is replaced free, and for how long.</p>
+          <div class="choices" id="covers" role="radiogroup" aria-labelledby="coverTitle"></div>
+        </div>
+        <div class="dock">
+          <p class="form-error" id="coverError" role="alert" hidden></p>
+          <button type="button" class="cta" id="coverNext" aria-disabled="true">Continue</button>
+        </div>
+      </section>
+
+      <!-- 5 · Check and pay -->
+      <section class="screen is-dense" data-screen="pay" data-bar="5" aria-labelledby="payTitle" hidden>
         <div class="screen-main">
           <div class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg></div>
           <h2 class="screen-title" id="payTitle" tabindex="-1">Check and pay</h2>
@@ -165,8 +175,8 @@
         </div>
       </section>
 
-      <!-- 5 · The order: issuing, then the download -->
-      <section class="screen" data-screen="order" data-bar="5" aria-labelledby="orderTitle" hidden>
+      <!-- 6 · The order: issuing, then the download -->
+      <section class="screen" data-screen="order" data-bar="6" aria-labelledby="orderTitle" hidden>
         <div class="screen-main">
           <div class="tile" id="orderTile">
             <svg class="icon glyph" aria-hidden="true"><use id="orderGlyph" href="assets/icons.svg#file"/></svg>
@@ -226,8 +236,8 @@
         </div>
       </section>
 
-      <!-- 6 · Setting it up, then done -->
-      <section class="screen is-dense" data-screen="setup" data-bar="5" aria-labelledby="setupTitle" hidden>
+      <!-- 7 · Setting it up, then done -->
+      <section class="screen is-dense" data-screen="setup" data-bar="6" aria-labelledby="setupTitle" hidden>
         <div class="screen-main">
           <div class="tile" id="setupTile">
             <svg class="icon glyph" aria-hidden="true"><use href="assets/icons.svg#wrench"/></svg>

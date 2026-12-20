@@ -1,8 +1,8 @@
 /* sideinstaller.net: the private-certificate store (certificate.html).
 
    The purchase is drawn like the app's own setup: one screen at a time, under
-   a bar that fills a segment per step. Welcome, the device, the certificate
-   (its plan and protection), check and pay, then the order (issuing, the
+   a bar that fills a segment per step. Welcome, the device, the certificate,
+   its protection (on iPhone), check and pay, then the order (issuing, the
    download) and setting it up.
 
    It talks to the store's API, whose address is in the page's store-api meta
@@ -173,11 +173,12 @@
   var setup = $("#setup"), bars = $("#bars"), barItems = $$("li", bars), backBtn = $("#back");
   var stepSay = $("#stepSay"), screens = {};
   $$(".screen").forEach(function (s) { screens[s.getAttribute("data-screen")] = s; });
-  var ORDER = ["intro", "device", "plan", "pay", "order", "setup"];
-  var NAMES = { intro: "Welcome", device: "Your device", plan: "Choose your certificate", pay: "Check and pay",
-                order: "Your certificate", setup: "Set it up" };
+  var ORDER = ["intro", "device", "plan", "cover", "pay", "order", "setup"];
+  var NAMES = { intro: "Welcome", device: "Your device", plan: "Choose your certificate", cover: "If Apple revokes it",
+                pay: "Check and pay", order: "Your certificate", setup: "Set it up" };
   // Where the on-screen Back goes. The order has none: it's been paid for.
-  var BACK = { device: "intro", plan: "device", pay: "plan", setup: "order" };
+  // From paying, an iPad goes back to the certificate: it has no protection to choose.
+  var BACK = { device: "intro", plan: "device", cover: "plan", pay: "cover", setup: "order" };
   var current = null, depth = 0, guard = null;
 
   function go(name, how) {
@@ -229,7 +230,7 @@
 
   function goBack() {
     if (depth > 0) history.back();
-    else if (BACK[current]) go(BACK[current]);
+    else if (BACK[current]) go((guard && guard(BACK[current])) || BACK[current]);
   }
   backBtn.addEventListener("click", goBack);
   window.addEventListener("popstate", function (e) {
@@ -264,8 +265,8 @@
     var deviceNext = $("#deviceNext"), deviceAlt = $("#deviceAlt");
     var agree = $("#agree"), accept = $("#accept"), buyBtn = $("#buyBtn"), buyError = $("#buyError");
     var payLabel = $(".cta-label", buyBtn), payText = payLabel.textContent;
-    var plansBox = $("#plans"), coversBox = $("#covers"), coversLabel = $("#coversLabel"), coverNote = $("#coverNote");
-    var planNext = $("#planNext"), planError = $("#planError");
+    var plansBox = $("#plans"), coversBox = $("#covers"), coverNote = $("#coverNote");
+    var planNext = $("#planNext"), planError = $("#planError"), coverNext = $("#coverNext"), coverError = $("#coverError");
     var device = null, picked = null, busy = false, isOpen = true;
     // The store's price list, once /status has answered; and the choice from it, { plan, cover } ids.
     var plans = null, tier = savedTier();
@@ -302,8 +303,9 @@
     // without a device, however Back and Forward land.
     guard = function (s) {
       if (!isOpen && s !== "intro") return "intro";
-      if ((s === "plan" || s === "pay") && !device) return "device";
-      if (s === "pay" && plans && !chosen()) return "plan";
+      if ((s === "plan" || s === "cover" || s === "pay") && !device) return "device";
+      if (s === "cover" && device.kind === "ipad") return "plan";
+      if ((s === "cover" || s === "pay") && plans && !chosen()) return "plan";
       if (s === "order" || s === "setup") return "intro";
       return null;
     };
@@ -514,17 +516,21 @@
         plansBox.appendChild(choiceRow("plan", p.id, p.name, PLAN_SAYS[p.id] || "",
           (prices.length > 1 ? "from " : "") + euros(Math.min.apply(null, prices)), !!c && c.plan === p, !open.length));
       });
+      show(coverNote, ipad);
+      enable(planNext, !!(c && c.cover.open));
+      // An iPad has nothing more to choose, so its price is final here.
+      planNext.textContent = c && ipad ? "Continue · " + euros(c.cover.price) : "Continue";
+
       coversBox.textContent = "";
       if (c && !ipad) {
         coversOf(c.plan).forEach(function (x) {
           coversBox.appendChild(choiceRow("cover", x.id, coverTitle(x), coverText(x), euros(x.price), x === c.cover, !x.open));
         });
+        $("#coverSub").textContent = "Apple can revoke any certificate. Choose whether your " + c.plan.name +
+          " certificate is replaced free, and for how long.";
       }
-      show(coversLabel, !!c && !ipad);
-      show(coversBox, !!c && !ipad);
-      show(coverNote, ipad);
-      enable(planNext, !!(c && c.cover.open));
-      planNext.textContent = c ? "Continue · " + euros(c.cover.price) : "Continue";
+      enable(coverNext, !!(c && c.cover.open));
+      coverNext.textContent = c ? "Continue · " + euros(c.cover.price) : "Continue";
     }
     // Keeps the keyboard where it was, since a choice redraws the rows.
     function refocus(box) {
@@ -543,12 +549,18 @@
     coversBox.addEventListener("change", function (e) {
       if (!tier) return;
       setTier({ plan: tier.plan, cover: e.target.value });
-      say(planError, "");
+      say(coverError, "");
       planView();
       payView();
       refocus(coversBox);
     });
     planNext.addEventListener("click", function () {
+      var c = chosen();
+      if (!c || !c.cover.open) return;
+      payView();
+      go(kindNow() === "ipad" ? "pay" : "cover", { push: true });
+    });
+    coverNext.addEventListener("click", function () {
       var c = chosen();
       if (!c || !c.cover.open) return;
       payView();
@@ -667,12 +679,15 @@
           ready();
         });
     });
-    // This certificate can't be bought right now: if others can, back to choosing.
+    // This certificate can't be bought right now: if others can, back to
+    // choosing; its protection, if the certificate itself still can be.
     function gone(code) {
+      var was = tier && tier.plan;
       loadStatus().then(function () {
         if (!isOpen) return;
-        go("plan");
-        say(planError, code === "busy"
+        var back = device.kind !== "ipad" && tier && tier.plan === was ? "cover" : "plan";
+        go(back);
+        say(back === "cover" ? coverError : planError, code === "busy"
           ? "The last of that one are in other people's checkouts right now. Choose another, or try again in a few minutes."
           : "That one has just sold out. Choose another.");
       });

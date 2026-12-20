@@ -1093,9 +1093,7 @@ kbd{
 .found code{font:400 15px/1.45 var(--mono); color:var(--text); overflow-wrap:anywhere}
 
 /* Choosing the certificate: its plan, then its protection, as rows to pick. */
-.choices-label{width:100%; max-width:26rem; margin-top:24px; padding:0 4px 8px; text-align:left; font-size:13px; font-weight:600; color:var(--muted)}
-.choices-label[hidden],.choices[hidden]{display:none}
-.choices{display:flex; flex-direction:column; gap:8px; width:100%; max-width:26rem; text-align:left}
+.choices{display:flex; flex-direction:column; gap:8px; width:100%; max-width:26rem; margin-top:24px; text-align:left}
 .choice{
   position:relative; display:flex; align-items:center; gap:14px; padding:11px 16px;
   border:1px solid var(--hairline-strong); border-radius:15px; background:var(--control); cursor:pointer;
