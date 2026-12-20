@@ -270,8 +270,6 @@
     var device = null, picked = null, busy = false, isOpen = true;
     // The store's price list, once /status has answered; and the choice from it, { plan, cover } ids.
     var plans = null, tier = savedTier();
-    // How many certificates are left, as the store counts them; null when it doesn't say.
-    var left = null;
 
     // iPadOS says it's a Mac, so count touch points, as site.js does.
     var ua = navigator.userAgent;
@@ -648,6 +646,8 @@
       cover.textContent = !c ? "…" : says || "No replacement";
       cover.classList.toggle("is-warn", !!c && !says);
       $("#sumTotal").textContent = c ? euros(c.cover.price) : "…";
+      // How many of the chosen one are left, as the store counts them.
+      var left = c && typeof c.cover.left === "number" ? c.cover.left : 0;
       $("#leftText").textContent = left === 1 ? "Only 1 left" : "Only " + left + " left";
       show($("#leftNote"), left > 0);
       if (c) payText = "Pay " + euros(c.cover.price);
@@ -767,7 +767,6 @@
           botMaybe();
         }
         if (r.ok && r.data.apps === false) appsOff();
-        left = r.ok && typeof r.data.left === "number" ? r.data.left : null;
         if (r.ok && r.data.plans && r.data.plans.length) {
           plans = r.data.plans;
           planView();
