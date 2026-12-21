@@ -302,7 +302,7 @@
       terms_needed: "Tick the box above first.",
       too_many: "Too many tries from your connection. Wait ten minutes, then try again.",
       bot_check: "Your browser couldn't be checked. Reload the page and try again. If you use a content blocker, allow challenges.cloudflare.com.",
-      already_ordered: "This device already has a certificate from the last 30 days. The email Stripe sent you links to it. Can't find it? Ask on the Discord.",
+      already_ordered: "This device already has this type of certificate from the last 30 days, and the email Stripe sent you links to it. You can still buy a different type. Can't find it? Ask on the Discord.",
       payments_unavailable: "The payment page couldn't be opened. Try again in a minute.",
       network: "The store couldn't be reached. Check your connection, then try again."
     };
@@ -845,7 +845,7 @@
         case "ready": return (o.planName ? o.planName + " certificate, issued for " : "Issued for ") + device + ".";
         case "refunded":
           if (o.refundReason === "duplicate") return "This device already had a certificate from an earlier order, so this payment was refunded in full. The email Stripe sent for that order links to it.";
-          if (o.refundReason === "registered") return "This device already has an active certificate from somewhere else, so a new one can't be issued until that one expires or is revoked. Your payment was refunded in full. It can take 5 to 10 days to show on your statement.";
+          if (o.refundReason === "registered") return "This device already has an active certificate, so a new one can't be issued until that one expires or is revoked. Your payment was refunded in full. It can take 5 to 10 days to show on your statement.";
           if (o.refundReason === "failed") return "The certificate couldn't be issued, so your payment was refunded in full. It can take 5 to 10 days to show on your statement.";
           return "This order was refunded in full.";
         case "failed": return "Something went wrong with this order. It's been flagged to be sorted out by hand, and you'll get the certificate or a full refund. Questions? Ask on the Discord with the email you paid with, never this page's address.";
