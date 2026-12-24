@@ -7,7 +7,7 @@
 {{STORE_ROBOTS}}<!-- The store's API, which assets/store.js talks to. -->
 <meta name="store-api" content="{{STORE_API}}">
 {{HEAD}}
-<script src="assets/store.js" defer></script>
+<script src="assets/store.js" defer></script>{{STORE_SNOW}}
 </head>
 <body>
 {{NAV}}
@@ -36,7 +36,7 @@
         <div class="screen-main">
           <div class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#seal"/></svg></div>
           <h2 class="screen-title" id="introTitle" tabindex="-1">Your own certificate</h2>
-          <p class="screen-sub">Registered to your iPhone or iPad alone. From {{STORE_PRICE}} for a year.</p>
+          <p class="screen-sub">Registered to your iPhone or iPad alone. {{STORE_FROM}}</p>{{STORE_OFFER_CARD}}
           <ul class="perks">
             <li>
               <span class="perk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg></span>
@@ -157,6 +157,7 @@
             <div data-apps><dt>Plus</dt><dd>Feather and SideInstaller signed with it, to install within 24 hours</dd></div>
             <div><dt>Valid for</dt><dd>A year from issue</dd></div>
             <div><dt>If Apple revokes it</dt><dd id="sumCover"></dd></div>
+            <div id="sumOfferRow" hidden><dt>Christmas offer</dt><dd class="is-offer" id="sumOffer"></dd></div>
             <div class="summary-total"><dt>Total</dt><dd id="sumTotal">{{STORE_PRICE}}</dd></div>
           </dl>
           <p class="left-note" id="leftNote" hidden><span class="dot warn" aria-hidden="true"></span><span id="leftText"></span></p>
@@ -270,7 +271,7 @@
 
   <section class="wrap wrap-narrow block" id="questions">
     <h2 class="headline">Questions</h2>
-    <div class="faq prose">
+    <div class="faq prose">{{STORE_OFFER_FAQ}}
       <details>
         <summary>What can I do with it?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
         <div>

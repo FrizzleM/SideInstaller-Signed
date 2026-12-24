@@ -66,6 +66,29 @@
   }
   function kindName(kind) { return kind === "ipad" ? "iPad" : "iPhone"; }
   function euros(cents) { return "€" + (cents / 100).toFixed(2); }
+  // During the Christmas offer the price list also says what one cost before
+  // it (`was`): how much less it is now, and the two prices side by side.
+  function offOf(c) { return c.was > c.price ? "−" + Math.floor(100 - 100 * c.price / c.was) + "%" : ""; }
+  function wasNode(c) {
+    var span = doc.createElement("span"), said = doc.createElement("span"), s = doc.createElement("s");
+    span.className = "was";
+    said.className = "visually-hidden";
+    said.textContent = "was ";
+    s.textContent = euros(c.was);
+    span.appendChild(said);
+    span.appendChild(s);
+    return span;
+  }
+  function tagNode(text) {
+    var tag = doc.createElement("span");
+    tag.className = "offer-tag";
+    tag.textContent = text;
+    return tag;
+  }
+  function priceIn(el, c) {
+    el.textContent = c ? euros(c.price) : "…";
+    if (c && offOf(c)) el.insertBefore(wasNode(c), el.firstChild);
+  }
   // What happens if Apple revokes it, as the store's price list says: { days },
   // { days, once: true } (only the first time), "once" (at any time in its year) or null.
   function replaceSays(r, kind) {
@@ -492,9 +515,10 @@
       setTier({ plan: plan.id, cover: (open[0] || list[0]).id });
     }
 
-    // A certificate's row says its price; a protection's doesn't (its step's
-    // Total does). Either says when it's sold out.
-    function choiceRow(name, value, title, text, price, on, off) {
+    // A certificate's row says its price, from its cheapest cover's; a
+    // protection's doesn't (its step's Total does), only what the offer takes
+    // off. Either says when it's sold out.
+    function choiceRow(name, value, title, text, price, cover, on, off) {
       var row = doc.createElement("label"), input = doc.createElement("input");
       var words = doc.createElement("span"), b = doc.createElement("b"), cost = doc.createElement("span");
       row.className = "choice" + (on ? " is-on" : "") + (off ? " is-off" : "");
@@ -508,7 +532,17 @@
       words.appendChild(b);
       words.appendChild(doc.createTextNode(text));
       cost.className = "choice-price";
-      cost.textContent = off ? "Sold out" : price;
+      cost.textContent = off ? "Sold out" : price || "";
+      var less = off ? "" : offOf(cover);
+      if (less && price) {
+        var offer = doc.createElement("span");
+        offer.className = "choice-offer";
+        offer.appendChild(wasNode(cover));
+        offer.appendChild(tagNode(less));
+        cost.appendChild(offer);
+      } else if (less) {
+        b.appendChild(tagNode(less));
+      }
       row.appendChild(input);
       row.appendChild(words);
       if (off || price) row.appendChild(cost);
@@ -531,26 +565,26 @@
       var ipad = kindNow() === "ipad";
       plansBox.textContent = "";
       plans.forEach(function (p) {
-        var list = coversOf(p), open = openOf(list), prices = (open.length ? open : list).map(function (x) { return x.price; });
+        var list = coversOf(p), open = openOf(list), pool = open.length ? open : list;
+        var least = pool.reduce(function (a, b) { return b.price < a.price ? b : a; });
         plansBox.appendChild(choiceRow("plan", p.id, p.name, PLAN_SAYS[p.id] || "",
-          (prices.length > 1 ? "from " : "") + euros(Math.min.apply(null, prices)), !!c && c.plan === p, !open.length));
+          (pool.length > 1 ? "from " : "") + euros(least.price), least, !!c && c.plan === p, !open.length));
       });
       show(coverNote, ipad);
       enable(planNext, !!(c && c.cover.open));
-      // An iPad has nothing more to choose, so its price is final here.
       // An iPad has nothing more to choose, so its price is final here.
       planNext.textContent = c && ipad ? "Continue · " + euros(c.cover.price) : "Continue";
 
       coversBox.textContent = "";
       if (c && !ipad) {
         coversOf(c.plan).forEach(function (x) {
-          coversBox.appendChild(choiceRow("cover", x.id, coverTitle(x), coverText(x), null, x === c.cover, !x.open));
+          coversBox.appendChild(choiceRow("cover", x.id, coverTitle(x), coverText(x), null, x, x === c.cover, !x.open));
         });
         $("#coverSub").textContent = "Apple can revoke any certificate. Choose whether your " + c.plan.name +
           " certificate is replaced free, and for how long.";
       }
       enable(coverNext, !!(c && c.cover.open));
-      $("#coverTotal").textContent = c ? euros(c.cover.price) : "…";
+      priceIn($("#coverTotal"), c && c.cover);
     }
     // Keeps the keyboard where it was, since a choice redraws the rows.
     function refocus(box) {
@@ -652,7 +686,10 @@
       $("#sumGet").textContent = c && c.plan.developer ? "Distribution and JIT certificates" : "Certificate and profile";
       cover.textContent = !c ? "…" : says || "No replacement";
       cover.classList.toggle("is-warn", !!c && !says);
-      $("#sumTotal").textContent = c ? euros(c.cover.price) : "…";
+      var less = c ? offOf(c.cover) : "";
+      show($("#sumOfferRow"), !!less);
+      if (less) $("#sumOffer").textContent = "−" + euros(c.cover.was - c.cover.price) + " (" + less + ")";
+      priceIn($("#sumTotal"), c && c.cover);
       // How many of the chosen one are left, as the store counts them.
       var left = c && typeof c.cover.left === "number" ? c.cover.left : 0;
       $("#leftText").textContent = left === 1 ? "Only 1 left" : "Only " + left + " left";

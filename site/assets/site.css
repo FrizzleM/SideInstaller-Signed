@@ -31,6 +31,7 @@
   --positive:#4cc38a;
   --warning:#e5a140;
   --negative:#e5484d;
+  --gold:#efcf86;       /* the private certificate's button, and the Christmas offer */
   /* shape */
   --r-control:12px;
   --r-card:20px;
@@ -179,6 +180,47 @@ kbd{
 .notice .icon{flex:none; margin-top:2px; font-size:16px; color:var(--warning)}
 .notice a{color:var(--warning); font-weight:600; text-decoration:none}
 .notice a:hover{text-decoration:underline}
+
+/* ---------- the Christmas offer ----------
+   Gold, as the private certificate's button is: a bar over the nav, which
+   scrolls away as a notice does; the old price crossed out beside the new
+   one; and on the order page, snow (snow.js) behind everything. */
+
+.offer-bar{
+  background:linear-gradient(90deg, rgba(226,184,90,.07), rgba(226,184,90,.17) 50%, rgba(226,184,90,.07));
+  border-bottom:1px solid rgba(226,184,90,.24); font-size:14px; line-height:1.43;
+}
+.offer-bar-in{display:flex; align-items:center; justify-content:center; gap:10px; padding-top:10px; padding-bottom:10px; color:var(--text); text-decoration:none}
+.offer-bar .icon{font-size:18px; color:var(--gold)}
+.offer-bar b{font-weight:600; color:var(--gold)}
+.offer-bar .offer-bar-go{font-size:14px; stroke-width:2; transition:transform var(--fast) var(--ease)}
+.offer-bar-in:hover .offer-bar-go{transform:translateX(3px)}
+.offer-bar-in:focus-visible{outline-offset:-3px}
+s{text-decoration-thickness:1px; opacity:.72}
+
+.offer-tag{
+  display:inline-block; padding:2px 7px; border-radius:7px; vertical-align:middle;
+  background:rgba(226,184,90,.16); color:var(--gold);
+  font-size:12px; line-height:1.4; font-weight:600; letter-spacing:0; white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+.btn-gold .offer-tag{padding:4px 9px; margin-right:-8px; border-radius:9px; background:#2a1a02; color:#f7e3a1; font-size:14px; line-height:1.2; text-shadow:none}
+.footer .offer-tag{margin-left:2px}
+.offer-line strong{font-weight:600; color:var(--gold)}
+.was{margin-right:.4em; font-size:.68em; font-weight:500; letter-spacing:0; color:var(--text-2)}
+
+.offer-card{
+  display:flex; align-items:center; gap:14px; width:100%; max-width:24rem; margin-top:24px; padding:12px 16px; text-align:left;
+  border:1px solid rgba(226,184,90,.34); border-radius:15px; background:rgba(226,184,90,.1);
+}
+.offer-card > .icon{font-size:26px; color:var(--gold)}
+.offer-card p{flex:1; min-width:0; font-size:14px; line-height:1.35; color:var(--text-2)}
+.offer-card b{display:block; margin-bottom:1px; font-size:16px; font-weight:600; color:var(--text)}
+.offer-card .offer-card-price{flex:none; text-align:right; white-space:nowrap}
+.offer-card-price strong{display:block; margin-bottom:2px; font-size:22px; line-height:1.15; font-weight:700; letter-spacing:-.01em; color:var(--gold)}
+.offer-card + .perks{margin-top:20px}
+
+.has-snow{isolation:isolate}
+.snow{position:fixed; inset:0; z-index:-1; width:100%; height:100%; pointer-events:none}
 
 /* ---------- navigation ---------- */
 
@@ -866,7 +908,7 @@ kbd{
 
 /* ---------- the private certificate: its promos, and certificate.html ----------
    Promos are the site's own card, a line and a button: no badges, no colour
-   of their own. The page itself is drawn like the app's setup, further down. */
+   of their own but the offer's gold price while it runs. The page itself is drawn like the app's setup, further down. */
 
 .promo{
   display:flex; align-items:center; gap:16px; max-width:40rem; padding:16px 16px 16px 20px;
@@ -1107,7 +1149,10 @@ kbd{
 .step-total{display:flex; align-items:baseline; justify-content:space-between; width:100%; max-width:26rem; margin:0 auto 14px; padding:0 4px}
 .step-total span{font-size:17px; font-weight:600; color:var(--text)}
 .step-total b{font-size:24px; font-weight:700; letter-spacing:-.01em; color:var(--text)}
-.choice-price{flex:none; font-size:15px; font-weight:600; color:var(--text); white-space:nowrap}
+.choice-price{flex:none; font-size:15px; font-weight:600; color:var(--text); white-space:nowrap; text-align:right}
+.choice-offer{display:block; margin-top:3px; font-weight:500}
+.choice-text .offer-tag{margin-left:8px; vertical-align:1px}
+.choice-offer .was{font-size:13px}
 .choice:hover{background:var(--control-hover)}
 .choice:active{transform:scale(.985)}
 .choice.is-on{border-color:var(--accent); background:rgba(96,167,253,.12); box-shadow:inset 0 0 0 1px var(--accent)}
@@ -1127,6 +1172,7 @@ kbd{
 .summary dt{flex:none; font-size:15px; color:var(--text-2)}
 .summary dd{margin:0; font-size:15px; font-weight:500; text-align:right}
 .summary dd.is-warn{color:var(--warning)}
+.summary dd.is-offer{color:var(--gold); font-variant-numeric:tabular-nums}
 .summary .summary-total{align-items:center; padding-block:14px}
 .summary .summary-total dt{font-size:17px; font-weight:600; color:var(--text)}
 .summary .summary-total dd{font-size:24px; font-weight:700; letter-spacing:-.01em}
