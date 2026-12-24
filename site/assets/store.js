@@ -6,7 +6,8 @@
    download) and setting it up.
 
    It talks to the store's API, whose address is in the page's store-api meta
-   tag: GET /status (whether it sells, and its price list) and POST /checkout
+   tag: GET /status (whether it sells, and its price list; v=2 says this page
+   knows one-time replacement within so many days) and POST /checkout
    to buy, GET /order/:id to follow an order, and plain links to the UDID
    profile and to the certificate's zip.
    What the page opens on depends on what follows the # in its address:
@@ -65,10 +66,35 @@
   }
   function kindName(kind) { return kind === "ipad" ? "iPad" : "iPhone"; }
   function euros(cents) { return "€" + (cents / 100).toFixed(2); }
-  // What happens if Apple revokes it, as the store's price list says: { days }, "once" or null.
+  // During the Christmas offer the price list also says what one cost before
+  // it (`was`): how much less it is now, and the two prices side by side.
+  function offOf(c) { return c.was > c.price ? "−" + Math.floor(100 - 100 * c.price / c.was) + "%" : ""; }
+  function wasNode(c) {
+    var span = doc.createElement("span"), said = doc.createElement("span"), s = doc.createElement("s");
+    span.className = "was";
+    said.className = "visually-hidden";
+    said.textContent = "was ";
+    s.textContent = euros(c.was);
+    span.appendChild(said);
+    span.appendChild(s);
+    return span;
+  }
+  function tagNode(text) {
+    var tag = doc.createElement("span");
+    tag.className = "offer-tag";
+    tag.textContent = text;
+    return tag;
+  }
+  function priceIn(el, c) {
+    el.textContent = c ? euros(c.price) : "…";
+    if (c && offOf(c)) el.insertBefore(wasNode(c), el.firstChild);
+  }
+  // What happens if Apple revokes it, as the store's price list says: { days },
+  // { days, once: true } (only the first time), "once" (at any time in its year) or null.
   function replaceSays(r, kind) {
     if (kind === "ipad" || !r) return null;
     if (r === "once") return "Replaced free once";
+    if (r.once) return "Replaced free once, within " + r.days + " days";
     return r.days > 365 ? "Replaced free all year" : "Replaced free within " + r.days + " days";
   }
 
@@ -295,7 +321,7 @@
     }
     var ERRORS = {
       bad_udid: "That UDID isn't valid. Check it, or get it again with the profile.",
-      bad_plan: "That certificate isn't sold any more. Go back and choose another.",
+      bad_plan: "That one isn't sold any more. Choose another.",
       ipad_protection: "On iPad, certificates come without paid protection. Go back and choose another.",
       kind_needed: "Choose whether it's an iPhone or an iPad.",
       unsupported_device: "Certificates are only sold for iPhone and iPad.",
@@ -443,17 +469,18 @@
     /* ----- the certificate: its plan, then what happens if Apple revokes it ----- */
 
     var PLAN_SAYS = {
-      basic: "Signs any app. Right for most people.",
-      jit: "Adds a development certificate, for JIT apps such as emulators.",
-      ppqless: "Less likely to be revoked. Apple doesn't see your apps.",
-      jit_ppqless: "JIT and PPQless together."
+      ppqless: "Signs any app, and Apple doesn't see which. Right for most people.",
+      jit_ppqless: "Adds a development certificate, for JIT apps such as emulators."
     };
     function coverTitle(c) {
-      return !c.replace ? "None" : c.replace === "once" ? "Once" : c.replace.days > 365 ? "A year" : c.replace.days + " days";
+      if (!c.replace) return "None";
+      if (c.replace === "once") return "A year, once";
+      return (c.replace.days > 365 ? "A year" : c.replace.days + " days") + (c.replace.once ? ", once" : "");
     }
     function coverText(c) {
       if (!c.replace) return "Not replaced if it's revoked";
       if (c.replace === "once") return "Replaced free the first time it's revoked";
+      if (c.replace.once) return "Replaced free the first time, if revoked within " + c.replace.days + " days";
       return c.replace.days > 365 ? "Replaced free whenever it's revoked" : "Replaced free if revoked within " + c.replace.days + " days";
     }
 
@@ -488,9 +515,10 @@
       setTier({ plan: plan.id, cover: (open[0] || list[0]).id });
     }
 
-    // A certificate's row says its price; a protection's doesn't (its step's
-    // Total does). Either says when it's sold out.
-    function choiceRow(name, value, title, text, price, on, off) {
+    // A certificate's row says its price, from its cheapest cover's; a
+    // protection's doesn't (its step's Total does), only what the offer takes
+    // off. Either says when it's sold out.
+    function choiceRow(name, value, title, text, price, cover, on, off) {
       var row = doc.createElement("label"), input = doc.createElement("input");
       var words = doc.createElement("span"), b = doc.createElement("b"), cost = doc.createElement("span");
       row.className = "choice" + (on ? " is-on" : "") + (off ? " is-off" : "");
@@ -504,7 +532,17 @@
       words.appendChild(b);
       words.appendChild(doc.createTextNode(text));
       cost.className = "choice-price";
-      cost.textContent = off ? "Sold out" : price;
+      cost.textContent = off ? "Sold out" : price || "";
+      var less = off ? "" : offOf(cover);
+      if (less && price) {
+        var offer = doc.createElement("span");
+        offer.className = "choice-offer";
+        offer.appendChild(wasNode(cover));
+        offer.appendChild(tagNode(less));
+        cost.appendChild(offer);
+      } else if (less) {
+        b.appendChild(tagNode(less));
+      }
       row.appendChild(input);
       row.appendChild(words);
       if (off || price) row.appendChild(cost);
@@ -527,26 +565,26 @@
       var ipad = kindNow() === "ipad";
       plansBox.textContent = "";
       plans.forEach(function (p) {
-        var list = coversOf(p), open = openOf(list), prices = (open.length ? open : list).map(function (x) { return x.price; });
+        var list = coversOf(p), open = openOf(list), pool = open.length ? open : list;
+        var least = pool.reduce(function (a, b) { return b.price < a.price ? b : a; });
         plansBox.appendChild(choiceRow("plan", p.id, p.name, PLAN_SAYS[p.id] || "",
-          (prices.length > 1 ? "from " : "") + euros(Math.min.apply(null, prices)), !!c && c.plan === p, !open.length));
+          (pool.length > 1 ? "from " : "") + euros(least.price), least, !!c && c.plan === p, !open.length));
       });
       show(coverNote, ipad);
       enable(planNext, !!(c && c.cover.open));
-      // An iPad has nothing more to choose, so its price is final here.
       // An iPad has nothing more to choose, so its price is final here.
       planNext.textContent = c && ipad ? "Continue · " + euros(c.cover.price) : "Continue";
 
       coversBox.textContent = "";
       if (c && !ipad) {
         coversOf(c.plan).forEach(function (x) {
-          coversBox.appendChild(choiceRow("cover", x.id, coverTitle(x), coverText(x), null, x === c.cover, !x.open));
+          coversBox.appendChild(choiceRow("cover", x.id, coverTitle(x), coverText(x), null, x, x === c.cover, !x.open));
         });
         $("#coverSub").textContent = "Apple can revoke any certificate. Choose whether your " + c.plan.name +
           " certificate is replaced free, and for how long.";
       }
       enable(coverNext, !!(c && c.cover.open));
-      $("#coverTotal").textContent = c ? euros(c.cover.price) : "…";
+      priceIn($("#coverTotal"), c && c.cover);
     }
     // Keeps the keyboard where it was, since a choice redraws the rows.
     function refocus(box) {
@@ -648,7 +686,10 @@
       $("#sumGet").textContent = c && c.plan.developer ? "Distribution and JIT certificates" : "Certificate and profile";
       cover.textContent = !c ? "…" : says || "No replacement";
       cover.classList.toggle("is-warn", !!c && !says);
-      $("#sumTotal").textContent = c ? euros(c.cover.price) : "…";
+      var less = c ? offOf(c.cover) : "";
+      show($("#sumOfferRow"), !!less);
+      if (less) $("#sumOffer").textContent = "−" + euros(c.cover.was - c.cover.price) + " (" + less + ")";
+      priceIn($("#sumTotal"), c && c.cover);
       // How many of the chosen one are left, as the store counts them.
       var left = c && typeof c.cover.left === "number" ? c.cover.left : 0;
       $("#leftText").textContent = left === 1 ? "Only 1 left" : "Only " + left + " left";
@@ -689,7 +730,7 @@
             return;
           }
           var code = r.data.error;
-          if (code === "sold_out" || code === "busy") gone(code);
+          if (code === "sold_out" || code === "busy" || code === "bad_plan") gone(code);
           else if (CLOSED[code]) showClosed(code);
           else say(buyError, ERRORS[code] || ERRORS.payments_unavailable);
           ready();
@@ -709,7 +750,7 @@
         go(back);
         say(back === "cover" ? coverError : planError, code === "busy"
           ? "The last of that one are in other people's checkouts right now. Choose another, or try again in a few minutes."
-          : "That one has just sold out. Choose another.");
+          : code === "bad_plan" ? ERRORS.bad_plan : "That one has just sold out. Choose another.");
       });
     }
     function ready() {
@@ -756,7 +797,7 @@
     go(first);
 
     function loadStatus() {
-      return api("GET", "/status" + (test ? "?test=" + encodeURIComponent(test) : "")).then(function (r) {
+      return api("GET", "/status?v=2" + (test ? "&test=" + encodeURIComponent(test) : "")).then(function (r) {
         if (r.ok && r.data.test && !$("#testNote")) {
           var note = doc.createElement("p");
           note.id = "testNote";
@@ -896,6 +937,7 @@
         $$(".pw").forEach(function (c) { c.textContent = o.password; });
         var r = o.replace, cover = !r || o.kind === "ipad" ? ""
           : r === "once" ? " Replaced free once if Apple revokes it."
+          : r.once ? " Replaced free once if Apple revokes it before " + date(o.issuedAt + r.days * 864e5) + "."
           : r.days > 365 ? " Replaced free whenever Apple revokes it."
           : " Replaced free if Apple revokes it before " + date(o.issuedAt + r.days * 864e5) + ".";
         $("#validity").textContent = "Valid until " + date(o.validUntil) + "." + cover;

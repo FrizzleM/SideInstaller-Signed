@@ -38,6 +38,16 @@
     }
   }
 
+  /* ---------- the Christmas offer ----------
+   Its words go when it ends, and the usual ones ([data-offer-over]) take
+   their place, on a page that was built while it ran. */
+
+  var offer = $('meta[name="store-offer"]');
+  if (offer && Date.now() >= Date.parse(offer.content)) {
+    $$("[data-offer]").forEach(function (el) { el.hidden = true; });
+    $$("[data-offer-over]").forEach(function (el) { el.hidden = false; });
+  }
+
   /* ---------- blocks that fade up as they scroll into view ---------- */
 
   var hiddenBlocks = $$("[data-reveal]");

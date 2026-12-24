@@ -46,7 +46,7 @@ STORE_TERMS_TODO = 'class="todo"'
 # for ten minutes, so a page deployed after them could meet the copies from
 # before and draw with the old styles and icons. Each link carries a hash of
 # the file's contents, so a changed file is a new address.
-VERSIONED = ("site.css", "site.js", "icons.svg", "store.js", "affiliate.js")
+VERSIONED = ("site.css", "site.js", "icons.svg", "store.js", "snow.js", "affiliate.js")
 VERSIONED_LINK = re.compile(r'assets/(' + "|".join(re.escape(n) for n in VERSIONED) + r')(?=["#])')
 HEADLINE = "SideInstaller install guide"
 # install.html has no line under its headline; the paused and beta pages do.
@@ -87,34 +87,75 @@ STORE_PRICE = "€6"
 # What an affiliate earns from each certificate bought through their link
 # (certificate.html?ref=<code>); the store's AFFILIATE_CENTS says the same.
 STORE_CUT = "€1.20"
+# The Christmas offer, from 24 December 2026 to "until": a bar over every page's
+# navigation, the promos and the order page say what PPQless cost before, and
+# it snows on the order page (assets/snow.js). Pages carry the words for both
+# during and after, and assets/site.js swaps them at "until", so none goes on
+# about the offer if the site isn't rebuilt that day. Prices stay as they are
+# when it ends. "was" is the lowest price that certificate sold at in the 30
+# days before, which is what a crossed-out price has to be. The order page's
+# own come from the store's /status: keep its OFFER_UNTIL in step. None: no offer.
+STORE_OFFER: dict[str, str] | None = {
+    "until": "2027-01-07T00:00:00+01:00", "price": "€6", "was": "€9.25", "off": "35%",
+}
+# What it puts on the pages. {offer_price}, {offer_was} and {offer_off} are STORE_OFFER's.
+STORE_OFFER_BAR = (
+    '<aside class="offer-bar" aria-label="Christmas offer" data-offer>\n'
+    '  <a class="wrap offer-bar-in" href="certificate.html">\n'
+    '    <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#snowflake"/></svg>\n'
+    '    <span><b>Christmas offer:</b> your own PPQless certificate for <b>{offer_price}</b> instead of <s>{offer_was}</s></span>\n'
+    '    <svg class="icon offer-bar-go" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg>\n'
+    '  </a>\n'
+    '</aside>\n')
+STORE_OFFER_LINE = ('<span class="offer-line" data-offer>Christmas offer: PPQless for <strong>{offer_price}</strong> '
+                    'instead of <s>{offer_was}</s>, for a year.</span>')
+STORE_OFFER_CARD = (
+    '\n          <div class="offer-card" data-offer>\n'
+    '            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#snowflake"/></svg>\n'
+    '            <p><b>Christmas offer</b>PPQless, for a year</p>\n'
+    '            <p class="offer-card-price"><strong>{offer_price}</strong><span><span class="visually-hidden">instead of </span>'
+    '<s>{offer_was}</s> <span class="offer-tag">−{offer_off}</span></span></p>\n'
+    '          </div>')
+STORE_OFFER_FAQ = (
+    '\n      <details data-offer>\n'
+    '        <summary>What\'s the Christmas offer?<svg class="icon" aria-hidden="true">'
+    '<use href="assets/icons.svg#chevron-down"/></svg></summary>\n'
+    '        <div>\n'
+    '          <p>PPQless certificates cost less: {offer_price} instead of {offer_was} with 60 days of free replacement, '
+    'and less with the longer ones too. There\'s no code to enter: the price you see is the price you pay.</p>\n'
+    '          <p>A crossed-out price is the lowest that certificate had in the 30 days before the offer began, on '
+    '24 December 2026. PPQless has been sold with these replacements since 22 December.</p>\n'
+    '        </div>\n'
+    '      </details>')
 # The promos, in the order they appear: Overview's gold button beside Install,
 # inside Legacy above the certificates, beside Install's help panel,
 # over Overview's last panel, then Help's answers and the footer's link.
-# {price} is STORE_PRICE, {cut} STORE_CUT.
+# {price} is STORE_PRICE, {cut} STORE_CUT, {from} "From {price} for a year." or
+# the offer, and {tag} the offer's price beside a button's or a link's words.
 STORE_PROMOS = {
     "{{STORE_HERO}}": (
         '\n        <a class="btn btn-lg btn-gold" href="certificate.html">\n'
-        '          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#seal"/></svg>Get your cert\n'
+        '          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#seal"/></svg>Get your cert{tag}\n'
         '        </a>'),
     "{{STORE_PROMO_LEGACY}}": (
         '<div class="promo">\n'
         '          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg>\n'
         '          <p><b>Rather have a certificate of your own?</b> One registered to your device alone, '
-        'not shared like these. From {price} for a year.</p>\n'
+        'not shared like these. {from}</p>\n'
         '          <a class="btn btn-sm btn-secondary" href="certificate.html">Get yours</a>\n'
         '        </div>'),
     "{{STORE_PANEL}}": (
         '<div class="panel">\n'
         '      <h2 class="title">Your own certificate</h2>\n'
         '      <p>A signing certificate registered to your iPhone or iPad alone, not shared like the ones '
-        'under Legacy. From {price} for a year.</p>\n'
+        'under Legacy. {from}</p>\n'
         '      <a class="btn btn-secondary" href="certificate.html">Learn more</a>\n'
         '    </div>'),
     "{{STORE_PROMO_START}}": (
         '<div class="promo promo-wide" data-reveal>\n'
         '      <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg>\n'
         '      <p><b>Rather not share a certificate?</b> A private one is registered to your device alone. '
-        'From {price} for a year.</p>\n'
+        '{from}</p>\n'
         '      <a class="btn btn-secondary" href="certificate.html">Learn more</a>\n'
         '    </div>'),
     "{{STORE_FAQ_PICK}}": (
@@ -127,7 +168,7 @@ STORE_PROMOS = {
         '        <div>\n'
         '          <p>A signing certificate registered to one iPhone or iPad, by its UDID. The certificates '
         'under Legacy are shared by everyone who installs from them; a private one is yours alone.</p>\n'
-        '          <p>It\'s from {price} for a year. Sign SideInstaller or any other app with it, in a signing '
+        '          <p>{from} Sign SideInstaller or any other app with it, in a signing '
         'app such as Feather or ESign. Apple can still revoke any certificate: on iPhone, one is replaced '
         'free for as long as the protection you choose lasts, and on iPad there\'s no replacement.</p>\n'
         '          <p><a href="certificate.html">Get a private certificate</a></p>\n'
@@ -145,7 +186,7 @@ STORE_PROMOS = {
     "{{STORE_FAQ_COST}}": (
         '<p>The <a href="certificate.html">private certificates</a> are an optional extra, sold '
         'separately. You don\'t need one to install or use SideInstaller.</p>'),
-    "{{STORE_FOOTER}}": '<li><a href="certificate.html">Private certificate</a></li>',
+    "{{STORE_FOOTER}}": '<li><a href="certificate.html">Private certificate {tag}</a></li>',
 }
 # Overview's GitHub button: beside Install, or with the store on (when the gold
 # button takes that place), beside Join the Discord.
@@ -237,19 +278,41 @@ def install_tokens(state: dict, *, manifest_base: str, page_title: str, headline
     }
 
 
-def store_tokens(store_open: bool, store_api: str, listed: bool = True) -> dict[str, str]:
+def store_tokens(store_open: bool, store_api: str, listed: bool = True,
+                 now: datetime | None = None) -> dict[str, str]:
     """The store's promos and certificate.html's settings, or nothing of the
     store while it's off, and no promos while it's unlisted. Install's last row
-    is a pair with the store's panel, or its help panel alone."""
+    is a pair with the store's panel, or its help panel alone. The offer's words
+    are left out once it's over."""
     price, cut = _esc(STORE_PRICE), _esc(STORE_CUT)
     promos = store_open and listed
+    offer = STORE_OFFER if promos else None
+    if offer and (now or utcnow()) >= datetime.fromisoformat(offer["until"]):
+        offer = None
+
+    def offered(words: str) -> str:
+        if not offer:
+            return ""
+        for key in ("price", "was", "off"):
+            words = words.replace("{offer_%s}" % key, _esc(offer[key]))
+        return words
+
+    plain = f"From {price} for a year."
+    after = f'<span data-offer-over hidden>{plain}</span>' if offer else plain
     tokens = {"{{STORE_API}}": _esc(store_api.rstrip("/")), "{{STORE_PRICE}}": price, "{{STORE_CUT}}": cut,
               "{{STORE_ROBOTS}}": "" if promos else '<meta name="robots" content="noindex">\n',
               "{{STORE_PAIR}}": "" if promos else " single",
               "{{HERO_GITHUB_BESIDE_INSTALL}}": "" if promos else HERO_GITHUB,
-              "{{HERO_GITHUB_BESIDE_DISCORD}}": HERO_GITHUB if promos else ""}
+              "{{HERO_GITHUB_BESIDE_DISCORD}}": HERO_GITHUB if promos else "",
+              "{{STORE_OFFER_META}}": f'<meta name="store-offer" content="{_esc(offer["until"])}">\n' if offer else "",
+              "{{STORE_SNOW}}": '\n<script src="assets/snow.js" defer></script>' if offer else "",
+              "{{STORE_OFFER_BAR}}": offered(STORE_OFFER_BAR), "{{STORE_OFFER_CARD}}": offered(STORE_OFFER_CARD),
+              "{{STORE_OFFER_FAQ}}": offered(STORE_OFFER_FAQ), "{{STORE_FROM}}": after}
+    line = offered(STORE_OFFER_LINE) + after
+    tag = offered('<span class="offer-tag" data-offer>{offer_price} <s>{offer_was}</s></span>')
     for token, html_ in STORE_PROMOS.items():
-        tokens[token] = html_.replace("{price}", price).replace("{cut}", cut) if promos else ""
+        tokens[token] = (html_.replace("{from}", line).replace("{tag}" if tag else " {tag}", tag).replace("{tag}", tag)
+                         .replace("{price}", price).replace("{cut}", cut)) if promos else ""
     return tokens
 
 
@@ -403,7 +466,7 @@ def build(*, root: Path, out: Path, static_dir: Path, site_url: str, signed_repo
     # The version every page's footer shows is the stable release's.
     stable = next((state for channel, state, _ in pages if channel == "stable"), None)
     shared = {"{{APP_VERSION}}": _esc(((stable or {}).get("app") or {}).get("version") or "—"),
-              **store_tokens(store_open, store_api, store_listed)}
+              **store_tokens(store_open, store_api, store_listed, now)}
 
     for channel, state, legacy_manifests in pages:
         folder = out / channel
@@ -443,7 +506,9 @@ def build(*, root: Path, out: Path, static_dir: Path, site_url: str, signed_repo
     # `npm run affiliates -- page <code>` makes. Never indexed, linked from nowhere.
     for page in PLAIN_PAGES + (("certificate.html", "affiliate.html") if store_open else ()):
         template = (site / page).read_text(encoding="utf-8")
-        (out / page).write_text(compose(template, parts, shared, current=page, versions=versions), encoding="utf-8")
+        # The order page has the offer in its own words, and nowhere else to send anyone.
+        tokens = {**shared, "{{STORE_OFFER_BAR}}": ""} if page == "certificate.html" else shared
+        (out / page).write_text(compose(template, parts, tokens, current=page, versions=versions), encoding="utf-8")
     if store_open:
         log(f"   certificate.html: the store, at {store_api}"
             + ("" if store_listed else ", unlisted (no promos, noindex)"))
@@ -454,7 +519,7 @@ def build(*, root: Path, out: Path, static_dir: Path, site_url: str, signed_repo
                                                    versions=versions), encoding="utf-8")
             log("   beta.html: no prerelease, so the closed-beta page")
     shutil.copytree(site / "assets", out / "assets",
-                    ignore=None if store_open else shutil.ignore_patterns("store.js"))
+                    ignore=None if store_open else shutil.ignore_patterns("store.js", "snow.js"))
     for name in STATIC_FILES:
         if not (static_dir / name).exists():
             warn(f"{name} is missing from {static_dir}; the site goes out without it")

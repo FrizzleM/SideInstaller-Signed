@@ -7,7 +7,7 @@
 {{STORE_ROBOTS}}<!-- The store's API, which assets/store.js talks to. -->
 <meta name="store-api" content="{{STORE_API}}">
 {{HEAD}}
-<script src="assets/store.js" defer></script>
+<script src="assets/store.js" defer></script>{{STORE_SNOW}}
 </head>
 <body>
 {{NAV}}
@@ -36,7 +36,7 @@
         <div class="screen-main">
           <div class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#seal"/></svg></div>
           <h2 class="screen-title" id="introTitle" tabindex="-1">Your own certificate</h2>
-          <p class="screen-sub">Registered to your iPhone or iPad alone. From {{STORE_PRICE}} for a year.</p>
+          <p class="screen-sub">Registered to your iPhone or iPad alone. {{STORE_FROM}}</p>{{STORE_OFFER_CARD}}
           <ul class="perks">
             <li>
               <span class="perk-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg></span>
@@ -157,6 +157,7 @@
             <div data-apps><dt>Plus</dt><dd>Feather and SideInstaller signed with it, to install within 24 hours</dd></div>
             <div><dt>Valid for</dt><dd>A year from issue</dd></div>
             <div><dt>If Apple revokes it</dt><dd id="sumCover"></dd></div>
+            <div id="sumOfferRow" hidden><dt>Christmas offer</dt><dd class="is-offer" id="sumOffer"></dd></div>
             <div class="summary-total"><dt>Total</dt><dd id="sumTotal">{{STORE_PRICE}}</dd></div>
           </dl>
           <p class="left-note" id="leftNote" hidden><span class="dot warn" aria-hidden="true"></span><span id="leftText"></span></p>
@@ -270,7 +271,7 @@
 
   <section class="wrap wrap-narrow block" id="questions">
     <h2 class="headline">Questions</h2>
-    <div class="faq prose">
+    <div class="faq prose">{{STORE_OFFER_FAQ}}
       <details>
         <summary>What can I do with it?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
         <div>
@@ -286,7 +287,7 @@
       <details>
         <summary>Which certificate should I choose?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
         <div>
-          <p><b>Basic</b>, for most people: it signs any app. <b>JIT</b> adds a development certificate, which apps that need JIT, such as emulators, use. <b>PPQless</b> certificates skip Apple's provisioning check when an app opens, so they're less likely to be revoked, and Apple doesn't see which apps you use. <b>JIT + PPQless</b> is both.</p>
+          <p><b>PPQless</b>, for most people: it signs any app, and skips Apple's provisioning check when an app opens, so it's less likely to be revoked, and Apple doesn't see which apps you use. <b>JIT + PPQless</b> adds a development certificate, which apps that need JIT, such as emulators, use.</p>
           <p>Each lasts a year. You also choose what happens if Apple revokes it: see below.</p>
         </div>
       </details>
@@ -299,7 +300,7 @@
       <details>
         <summary>What if Apple revokes it?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
         <div>
-          <p>Apple can revoke any certificate. On iPhone, what happens then is what you chose when you bought it. A Basic or PPQless certificate is replaced free if it's revoked within 60 days of being issued, or 90, 180 days or its whole year if you chose those. The ones with JIT come without replacement, or with 90 or 180 days of it, or with one free replacement at any time in their year.</p>
+          <p>Apple can revoke any certificate. On iPhone, what happens then is what you chose when you bought it. A PPQless certificate is replaced free if it's revoked within 60 days of being issued, or 90, 180 days or its whole year if you chose those. A JIT + PPQless one comes without replacement, or is replaced free if it's revoked within 30 days, or once if that's within 90 days, 180 days or its year. The order page says which yours has.</p>
           <p>To get a replacement, ask on the <a href="https://discord.gg/sQ5Y8vbYJS" target="_blank" rel="noopener">Discord</a>, with the email you paid with. On iPad there's no replacement.</p>
         </div>
       </details>
