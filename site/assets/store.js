@@ -6,7 +6,8 @@
    download) and setting it up.
 
    It talks to the store's API, whose address is in the page's store-api meta
-   tag: GET /status (whether it sells, and its price list) and POST /checkout
+   tag: GET /status (whether it sells, and its price list; v=2 says this page
+   knows one-time replacement within so many days) and POST /checkout
    to buy, GET /order/:id to follow an order, and plain links to the UDID
    profile and to the certificate's zip.
    What the page opens on depends on what follows the # in its address:
@@ -65,10 +66,12 @@
   }
   function kindName(kind) { return kind === "ipad" ? "iPad" : "iPhone"; }
   function euros(cents) { return "€" + (cents / 100).toFixed(2); }
-  // What happens if Apple revokes it, as the store's price list says: { days }, "once" or null.
+  // What happens if Apple revokes it, as the store's price list says: { days },
+  // { days, once: true } (only the first time), "once" (at any time in its year) or null.
   function replaceSays(r, kind) {
     if (kind === "ipad" || !r) return null;
     if (r === "once") return "Replaced free once";
+    if (r.once) return "Replaced free once, within " + r.days + " days";
     return r.days > 365 ? "Replaced free all year" : "Replaced free within " + r.days + " days";
   }
 
@@ -295,7 +298,7 @@
     }
     var ERRORS = {
       bad_udid: "That UDID isn't valid. Check it, or get it again with the profile.",
-      bad_plan: "That certificate isn't sold any more. Go back and choose another.",
+      bad_plan: "That one isn't sold any more. Choose another.",
       ipad_protection: "On iPad, certificates come without paid protection. Go back and choose another.",
       kind_needed: "Choose whether it's an iPhone or an iPad.",
       unsupported_device: "Certificates are only sold for iPhone and iPad.",
@@ -443,17 +446,18 @@
     /* ----- the certificate: its plan, then what happens if Apple revokes it ----- */
 
     var PLAN_SAYS = {
-      basic: "Signs any app. Right for most people.",
-      jit: "Adds a development certificate, for JIT apps such as emulators.",
-      ppqless: "Less likely to be revoked. Apple doesn't see your apps.",
-      jit_ppqless: "JIT and PPQless together."
+      ppqless: "Signs any app, and Apple doesn't see which. Right for most people.",
+      jit_ppqless: "Adds a development certificate, for JIT apps such as emulators."
     };
     function coverTitle(c) {
-      return !c.replace ? "None" : c.replace === "once" ? "Once" : c.replace.days > 365 ? "A year" : c.replace.days + " days";
+      if (!c.replace) return "None";
+      if (c.replace === "once") return "A year, once";
+      return (c.replace.days > 365 ? "A year" : c.replace.days + " days") + (c.replace.once ? ", once" : "");
     }
     function coverText(c) {
       if (!c.replace) return "Not replaced if it's revoked";
       if (c.replace === "once") return "Replaced free the first time it's revoked";
+      if (c.replace.once) return "Replaced free the first time, if revoked within " + c.replace.days + " days";
       return c.replace.days > 365 ? "Replaced free whenever it's revoked" : "Replaced free if revoked within " + c.replace.days + " days";
     }
 
@@ -689,7 +693,7 @@
             return;
           }
           var code = r.data.error;
-          if (code === "sold_out" || code === "busy") gone(code);
+          if (code === "sold_out" || code === "busy" || code === "bad_plan") gone(code);
           else if (CLOSED[code]) showClosed(code);
           else say(buyError, ERRORS[code] || ERRORS.payments_unavailable);
           ready();
@@ -709,7 +713,7 @@
         go(back);
         say(back === "cover" ? coverError : planError, code === "busy"
           ? "The last of that one are in other people's checkouts right now. Choose another, or try again in a few minutes."
-          : "That one has just sold out. Choose another.");
+          : code === "bad_plan" ? ERRORS.bad_plan : "That one has just sold out. Choose another.");
       });
     }
     function ready() {
@@ -756,7 +760,7 @@
     go(first);
 
     function loadStatus() {
-      return api("GET", "/status" + (test ? "?test=" + encodeURIComponent(test) : "")).then(function (r) {
+      return api("GET", "/status?v=2" + (test ? "&test=" + encodeURIComponent(test) : "")).then(function (r) {
         if (r.ok && r.data.test && !$("#testNote")) {
           var note = doc.createElement("p");
           note.id = "testNote";
@@ -896,6 +900,7 @@
         $$(".pw").forEach(function (c) { c.textContent = o.password; });
         var r = o.replace, cover = !r || o.kind === "ipad" ? ""
           : r === "once" ? " Replaced free once if Apple revokes it."
+          : r.once ? " Replaced free once if Apple revokes it before " + date(o.issuedAt + r.days * 864e5) + "."
           : r.days > 365 ? " Replaced free whenever Apple revokes it."
           : " Replaced free if Apple revokes it before " + date(o.issuedAt + r.days * 864e5) + ".";
         $("#validity").textContent = "Valid until " + date(o.validUntil) + "." + cover;
