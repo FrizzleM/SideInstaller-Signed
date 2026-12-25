@@ -22,15 +22,16 @@
 <!-- @sections -->
   <section id="sale">
     <h2 class="sec"><span class="num">{{num}}</span>Terms of Sale: Private Certificates</h2>
-    <p class="updated" style="margin:0 0 16px">In force from 24 December 2026</p>
+    <p class="updated" style="margin:0 0 16px">In force from 25 December 2026</p>
     <p>These Terms of Sale apply when you buy a private certificate at <a href="certificate.html">sideinstaller.net/certificate.html</a>. The Terms of Service above apply too; where the two differ about a purchase, these Terms of Sale apply. <b>Nothing in them limits the rights consumer law gives you.</b></p>
     <ol>
       <li><b>Who sells.</b> The seller ("we") is Tommaso d'Addio, in Italy, at <a href="mailto:stickymeme.questions@gmail.com">stickymeme.questions@gmail.com</a>. Stripe takes the payment on our behalf.</li>
       <li><b>What you buy.</b> A signing certificate and a provisioning profile registered to one iPhone or iPad, identified by its UDID, in a zip, of the kind you choose on the order page:
         <ul>
-          <li><b>PPQless:</b> a Distribution <code>.p12</code> and <code>.mobileprovision</code>, whose apps aren't checked with Apple when they open (Apple's provisioning profile qualification, PPQ). The supplier says that makes the certificate less likely to be revoked; it doesn't mean it can't be. <b>It's a distribution certificate, not a development one:</b> apps signed with it can't use JIT or the Increased Memory Limit.</li>
-          <li><b>JIT + PPQless:</b> the same, plus a development certificate and profile (in a Developer folder) that allow debugging, which apps need for JIT.</li>
+          <li><b>Basic:</b> a Distribution <code>.p12</code> and <code>.mobileprovision</code> with PPQless protection: apps signed with it aren't checked with Apple when they open (Apple's provisioning profile qualification, PPQ). The supplier says that makes the certificate less likely to be revoked; it doesn't mean it can't be. <b>It's a distribution certificate, not a development one:</b> apps signed with it can't use JIT or the Increased Memory Limit.</li>
+          <li><b>Basic + JIT:</b> everything Basic has, plus a development certificate and profile (in a Developer folder) that allow debugging, which apps need for JIT.</li>
         </ul>
+        <p>Until 25 December 2026 these were called PPQless and JIT + PPQless, and the certificate then called Basic was a different one, without PPQless protection.</p>
         <p>Each is valid for one year from the day it's issued, and it's a single purchase: nothing renews, and next year's certificate is a new order. You import it into a signing app of your choice (such as Feather, ESign or KSign) to sign apps, which then install on that device only. It can't be moved to another device.</p>
       </li>
       <li><b>Where it comes from.</b> The certificate is issued by a third-party supplier, WSF (<a href="https://wsfstore.cc" target="_blank" rel="noopener">wsfstore.cc</a>), from Apple developer accounts that it holds. Neither we nor the supplier are affiliated with Apple. <b>Apple can revoke any certificate at any time, for any reason, and apps signed with a revoked certificate stop opening.</b> That's how these certificates work, and what happens then is set out in point 8.</li>

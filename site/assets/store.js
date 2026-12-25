@@ -469,8 +469,8 @@
     /* ----- the certificate: its plan, then what happens if Apple revokes it ----- */
 
     var PLAN_SAYS = {
-      ppqless: "Signs any app, and Apple doesn't see which. Right for most people.",
-      jit_ppqless: "Adds a development certificate, for JIT apps such as emulators."
+      ppqless: "Signs any app, with PPQless protection: Apple doesn't see which.",
+      jit_ppqless: "Everything Basic has, plus a JIT certificate for apps such as emulators."
     };
     function coverTitle(c) {
       if (!c.replace) return "None";

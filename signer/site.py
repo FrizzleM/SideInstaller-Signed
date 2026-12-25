@@ -88,13 +88,15 @@ STORE_PRICE = "€6"
 # (certificate.html?ref=<code>); the store's AFFILIATE_CENTS says the same.
 STORE_CUT = "€1.20"
 # The Christmas offer, from 24 December 2026 to "until": a bar over every page's
-# navigation, the promos and the order page say what PPQless cost before, and
+# navigation, the promos and the order page say what Basic cost before, and
 # it snows on the order page (assets/snow.js). Pages carry the words for both
 # during and after, and assets/site.js swaps them at "until", so none goes on
 # about the offer if the site isn't rebuilt that day. Prices stay as they are
 # when it ends. "was" is the lowest price that certificate sold at in the 30
 # days before, which is what a crossed-out price has to be. The order page's
-# own come from the store's /status: keep its OFFER_UNTIL in step. None: no offer.
+# own come from the store's /status: keep its OFFER_UNTIL in step. The Basic
+# sold until 24 December always cost €6, without PPQless: next to a crossed-out
+# price, say "with PPQless protection". None: no offer.
 STORE_OFFER: dict[str, str] | None = {
     "until": "2027-01-07T00:00:00+01:00", "price": "€6", "was": "€9.25", "off": "35%",
 }
@@ -103,16 +105,16 @@ STORE_OFFER_BAR = (
     '<aside class="offer-bar" aria-label="Christmas offer" data-offer>\n'
     '  <a class="wrap offer-bar-in" href="certificate.html">\n'
     '    <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#snowflake"/></svg>\n'
-    '    <span><b>Christmas offer:</b> your own PPQless certificate for <b>{offer_price}</b> instead of <s>{offer_was}</s></span>\n'
+    '    <span><b>Christmas offer:</b> a PPQless-protected certificate for <b>{offer_price}</b> instead of <s>{offer_was}</s></span>\n'
     '    <svg class="icon offer-bar-go" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg>\n'
     '  </a>\n'
     '</aside>\n')
-STORE_OFFER_LINE = ('<span class="offer-line" data-offer>Christmas offer: PPQless for <strong>{offer_price}</strong> '
+STORE_OFFER_LINE = ('<span class="offer-line" data-offer>Christmas offer: Basic with PPQless protection for <strong>{offer_price}</strong> '
                     'instead of <s>{offer_was}</s>, for a year.</span>')
 STORE_OFFER_CARD = (
     '\n          <div class="offer-card" data-offer>\n'
     '            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#snowflake"/></svg>\n'
-    '            <p><b>Christmas offer</b>PPQless, for a year</p>\n'
+    '            <p><b>Christmas offer</b>Basic with PPQless protection, for a year</p>\n'
     '            <p class="offer-card-price"><strong>{offer_price}</strong><span><span class="visually-hidden">instead of </span>'
     '<s>{offer_was}</s> <span class="offer-tag">−{offer_off}</span></span></p>\n'
     '          </div>')
@@ -121,10 +123,11 @@ STORE_OFFER_FAQ = (
     '        <summary>What\'s the Christmas offer?<svg class="icon" aria-hidden="true">'
     '<use href="assets/icons.svg#chevron-down"/></svg></summary>\n'
     '        <div>\n'
-    '          <p>PPQless certificates cost less: {offer_price} instead of {offer_was} with 60 days of free replacement, '
+    '          <p>Basic certificates, with PPQless protection, cost less: {offer_price} instead of {offer_was} with 60 days of free replacement, '
     'and less with the longer ones too. There\'s no code to enter: the price you see is the price you pay.</p>\n'
     '          <p>A crossed-out price is the lowest that certificate had in the 30 days before the offer began, on '
-    '24 December 2026. PPQless has been sold with these replacements since 22 December.</p>\n'
+    '24 December 2026. It was called PPQless then, and has been sold with these replacements since 22 December. '
+    'The Basic sold before, for {offer_price}, was a different certificate, without PPQless protection.</p>\n'
     '        </div>\n'
     '      </details>')
 # The promos, in the order they appear: Overview's gold button beside Install,
