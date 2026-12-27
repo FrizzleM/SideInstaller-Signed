@@ -453,8 +453,9 @@
    Until RESTOCK, every link to certificate.html (the gold button and the
    promos) opens a popup with a countdown instead of the store. From RESTOCK
    on this does nothing and the links go to the store again. certificate.html
-   itself, which Stripe's emails link to, is left alone. */
-  var RESTOCK = new Date("2026-12-21T00:00:00+01:00"); // midnight in Italy
+   itself, which Stripe's emails link to, is left alone: the store's own
+   SALES_FROM keeps it from selling until the same time. */
+  var RESTOCK = new Date("2026-12-28T12:00:00+01:00"); // noon in Italy
   var soldOut;
   function soldOutDialog() {
     if (soldOut) return soldOut;
@@ -466,8 +467,7 @@
         '<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#x"/></svg></button>' +
       '<svg class="icon soldout-seal" aria-hidden="true"><use href="assets/icons.svg#seal"/></svg>' +
       '<h2 id="soldoutTitle">Certificates are sold out</h2>' +
-      '<p>They\'re back in stock on 21 December, better than ever. ' +
-        'Buying one will be easier too, with an improved purchase experience.</p>' +
+      '<p>They\'re back in stock on 28 December, at noon Italian time.</p>' +
       '<div class="soldout-clock" role="timer" aria-live="off">' +
         '<div><b data-unit="d">0</b><span>days</span></div>' +
         '<div><b data-unit="h">00</b><span>hours</span></div>' +
