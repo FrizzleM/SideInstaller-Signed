@@ -455,7 +455,7 @@
    on this does nothing and the links go to the store again. certificate.html
    itself, which Stripe's emails link to, is left alone: the store's own
    SALES_FROM keeps it from selling until the same time. */
-  var RESTOCK = new Date("2026-12-28T12:00:00+01:00"); // noon in Italy
+  var RESTOCK = new Date("2026-12-28T10:07:00+01:00"); // opened ahead of noon
   var soldOut;
   function soldOutDialog() {
     if (soldOut) return soldOut;
