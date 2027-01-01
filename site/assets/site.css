@@ -689,14 +689,14 @@ s{text-decoration-thickness:1px; opacity:.72}
 
 /* ---------- closing panel ---------- */
 
-.cta{
+.closing{
   position:relative; overflow:hidden; text-align:center;
   padding:clamp(56px,8vw,96px) var(--gutter);
   background:var(--card); border:1px solid var(--hairline); border-radius:32px;
 }
-.cta img{width:72px; height:72px; margin:0 auto 24px; border-radius:17px; box-shadow:0 0 0 1px var(--hairline)}
-.cta .lead{max-width:30rem; margin:16px auto 0}
-.cta .hero-actions{margin-top:32px}
+.closing img{width:72px; height:72px; margin:0 auto 24px; border-radius:17px; box-shadow:0 0 0 1px var(--hairline)}
+.closing .lead{max-width:30rem; margin:16px auto 0}
+.closing .hero-actions{margin-top:32px}
 
 /* ---------- footer ---------- */
 
