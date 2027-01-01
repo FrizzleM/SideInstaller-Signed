@@ -87,19 +87,17 @@ STORE_PRICE = "€6"
 # What an affiliate earns from each certificate bought through their link
 # (certificate.html?ref=<code>); the store's AFFILIATE_CENTS says the same.
 STORE_CUT = "€1.20"
-# The Christmas offer, from 24 December 2026 to "until": a bar over every page's
-# navigation, the promos and the order page say what Basic cost before, and
-# it snows on the order page (assets/snow.js). Pages carry the words for both
-# during and after, and assets/site.js swaps them at "until", so none goes on
-# about the offer if the site isn't rebuilt that day. Prices stay as they are
-# when it ends. "was" is the lowest price that certificate sold at in the 30
-# days before, which is what a crossed-out price has to be. The order page's
-# own come from the store's /status: keep its OFFER_UNTIL in step. The Basic
-# sold until 24 December always cost €6, without PPQless: next to a crossed-out
-# price, say "with PPQless protection". None: no offer.
-STORE_OFFER: dict[str, str] | None = {
-    "until": "2027-01-07T00:00:00+01:00", "price": "€6", "was": "€9.25", "off": "35%",
-}
+# An offer, while there is one: a bar over every page's navigation, the promos
+# and the order page say what Basic cost before, and it snows on the order page
+# (assets/snow.js). Its keys are "until" (an ISO time), "price", "was" and
+# "off". Pages carry the words for both during and after, and assets/site.js
+# swaps them at "until", so none goes on about the offer if the site isn't
+# rebuilt that day. "was" is the lowest price that certificate sold at in the
+# 30 days before, which is what a crossed-out price has to be. The order page's
+# own come from the store's /status: keep its OFFER_UNTIL in step. None: no
+# offer. The Christmas one ran from 24 December 2026 to 1 January 2027, and its
+# prices are the regular ones since.
+STORE_OFFER: dict[str, str] | None = None
 # What it puts on the pages. {offer_price}, {offer_was} and {offer_off} are STORE_OFFER's.
 STORE_OFFER_BAR = (
     '<aside class="offer-bar" aria-label="Christmas offer" data-offer>\n'
